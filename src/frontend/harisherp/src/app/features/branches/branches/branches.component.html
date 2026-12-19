@@ -1,0 +1,19 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Branches</h2></div><span class="muted">{{ rows.length }} total</span></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  @if (loading) { <p class="muted">Loading branches...</p> }
+  <div class="card">
+    <h3>{{ editing ? 'Edit' : 'New' }} branch</h3>
+    <div class="grid">
+      <label class="field">Name <input [(ngModel)]="form.name" /></label>
+      <label class="field">Code <input [(ngModel)]="form.code" /></label>
+      <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="form.active" /> Active</span></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="save()">Save</button><button type="button" (click)="openNew()">Clear</button></div>
+  </div>
+  <table><thead><tr><th>Name</th><th>Code</th><th>Active</th><th></th></tr></thead><tbody>
+    @for (b of rows; track b.id) { <tr><td><strong>{{ b.name }}</strong></td><td>{{ b.code || '—' }}</td><td>{{ b.active ? 'Yes' : 'No' }}</td><td class="row-actions"><button type="button" (click)="openEdit(b)">Edit</button><button type="button" class="danger" (click)="remove(b)">Delete</button></td></tr> } @empty { <tr><td colspan="4" class="muted">{{ loading ? 'Loading branches...' : 'No branches yet. Add one above.' }}</td></tr> }
+  </tbody></table>
+</div>

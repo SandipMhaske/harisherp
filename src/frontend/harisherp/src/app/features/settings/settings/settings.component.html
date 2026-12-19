@@ -1,0 +1,175 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h2>Settings</h2>
+      <p class="muted" style="margin:6px 0 0">Business profile and device settings. For users/roles, branches, templates, notifications and other setup, use <a routerLink="/admin">Admin &amp; setup</a>.</p>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn" routerLink="/admin/foundation">Business configuration</a>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  @if (profile) {
+    <div class="card">
+      <h3>Business profile</h3>
+      <div class="grid">
+        <label class="field">Business name <input [(ngModel)]="profile.businessName" /></label>
+        <label class="field">GSTIN <input [(ngModel)]="profile.gstin" /></label>
+        <label class="field">PAN <input [(ngModel)]="profile.pan" /></label>
+        <label class="field" style="grid-column: span 2">Address <input [(ngModel)]="profile.address" /></label>
+        <label class="field">City <input [(ngModel)]="profile.city" /></label>
+        <label class="field">PIN <input [(ngModel)]="profile.pin" /></label>
+        <label class="field">State <input [(ngModel)]="profile.state" /></label>
+        <label class="field">Country <input [(ngModel)]="profile.country" /></label>
+        <label class="field">Email <input type="email" [(ngModel)]="profile.email" /></label>
+        <label class="field">Phone <input [(ngModel)]="profile.phone" /></label>
+        <label class="field">Bank name <input [(ngModel)]="profile.bankName" /></label>
+        <label class="field">Account number <input [(ngModel)]="profile.accountNumber" /></label>
+        <label class="field">IFSC <input [(ngModel)]="profile.ifsc" /></label>
+        <label class="field">UPI ID <input [(ngModel)]="profile.upiId" placeholder="name@bank" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:12px">
+        <button class="primary" type="button" (click)="save()">Save profile</button>
+        <span class="muted">Used on invoices, receipts and the payment QR.</span>
+      </div>
+    </div>
+  }
+
+  @if (salesman) {
+    <div class="card">
+      <h3>Salesman app</h3>
+      <div class="grid">
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="salesman.lanEnabled" /> Allow LAN access</span></label>
+        <label class="field">Business name <input [(ngModel)]="salesman.businessName" /></label>
+        <label class="field">New PIN <input type="password" inputmode="numeric" maxlength="10" [(ngModel)]="newPin" placeholder="4-10 digits" /></label>
+        @if (salesman.pinSet) {
+          <label class="field">Current PIN <input type="password" inputmode="numeric" [(ngModel)]="currentPin" /></label>
+        }
+      </div>
+      <div class="row-actions" style="margin-top:12px">
+        <button type="button" (click)="saveSalesman()">Save salesman settings</button>
+        @if (salesman.pinSet) {
+          <button type="button" (click)="saveSalesman(true)">Remove PIN</button>
+        }
+      </div>
+      @if (salesmanMessage) { <p class="message error" role="alert">{{ salesmanMessage }}</p> }
+    </div>
+  }
+
+  <div class="card">
+    <h3>Mobile notifications</h3>
+    @if (!notificationsSupported) {
+      <p class="muted" style="margin:0">Push notifications are not supported in this browser. On iPhone, install the app to the Home Screen first.</p>
+    } @else {
+      <p class="muted" style="margin-top:0">Get payment-due, stock/expiry, delivery and daily-summary alerts on this device.</p>
+      <div class="row-actions">
+        <button type="button" (click)="enableNotifications()" [disabled]="pushBusy || pushEnabled">Enable on this device</button>
+        <button type="button" (click)="sendTestNotification()" [disabled]="pushBusy || !pushEnabled">Send test notification</button>
+        <button type="button" (click)="disableNotifications()" [disabled]="pushBusy || !pushEnabled">Disable</button>
+      </div>
+    }
+    @if (ntfyConfigured) {
+      <p class="muted" style="margin:8px 0">Server notifications (ntfy) are configured. Alerts are also sent to your ntfy topic.</p>
+      @if (!pushEnabled) {
+        <div class="row-actions">
+          <button type="button" (click)="sendTestNotification()" [disabled]="pushBusy">Send test notification</button>
+        </div>
+      }
+    }
+    @if (notificationMessage) { <p class="message error" role="alert">{{ notificationMessage }}</p> }
+    <h4>Recent alerts</h4>
+    @if (alerts.length) {
+      <ul class="list">
+        @for (alert of alerts; track alert.id) {
+          <li><strong>{{ alert.title }}</strong> — {{ alert.body }} <small class="muted">{{ alert.sentAtUtc | date:'short' }}</small></li>
+        }
+      </ul>
+    } @else {
+      <p class="muted" style="margin:0">No alerts yet.</p>
+    }
+  </div>
+
+  <div class="card">
+    <h3>Cloud backup (Google Drive)</h3>
+    <p class="muted" style="margin-top:0">Back up invoices and data to the cloud without writing code.</p>
+
+    <h4>Easiest way — Google Drive for Desktop (recommended)</h4>
+    <ol class="list">
+      <li><a href="https://www.google.com/drive/download/" target="_blank" rel="noopener noreferrer">Download Google Drive for Desktop</a> (free) and install it.</li>
+      <li>Sign in with your Google account — a <strong>Google Drive (G:)</strong> folder appears on your PC.</li>
+      <li>Point HarishERP backups at a folder inside Google Drive, or move <strong>Saved Invoices</strong> / <strong>backups</strong> into Google Drive.</li>
+      <li>Done — PDFs and <code>.bak</code> files sync to Google Drive automatically.</li>
+    </ol>
+    <p class="muted">Accessible from any device at drive.google.com. No API key needed.</p>
+
+    <h4>In-app upload (optional OAuth)</h4>
+    <div class="grid">
+      <label class="field" style="grid-column: span 2"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="driveEnabled" name="driveEnabled" /> Enable per-invoice PDF upload to Google Drive</span></label>
+      <label class="field" style="grid-column: span 2">Google OAuth Client ID <input [(ngModel)]="driveClientId" name="driveClientId" placeholder="Google OAuth Client ID" /></label>
+      <label class="field">Drive folder <input [(ngModel)]="driveFolder" name="driveFolder" placeholder="Drive folder name" /></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px">
+      <button type="button" (click)="saveDriveSettings()">Save</button>
+      <button type="button" (click)="connectDrive()">Connect Google Drive</button>
+      <button type="button" (click)="disconnectDrive()">Disconnect</button>
+    </div>
+    <p class="muted" style="margin-bottom:0">
+      {{ driveConnected ? 'Connected. ' : 'Not connected. ' }}{{ driveMessage }}
+      OAuth Client ID needs the <code>drive.file</code> scope and this site's origin. Google Drive for Desktop still works without it.
+    </p>
+
+    <h4>Restore from Google Drive</h4>
+    <div class="row-actions">
+      <button type="button" (click)="findDriveBackups()" [disabled]="driveRestoreBusy">
+        {{ driveRestoreBusy ? 'Working…' : 'Find JSON backups' }}
+      </button>
+    </div>
+    @if (driveBackups.length) {
+      <ul class="list">
+        @for (file of driveBackups; track file.id) {
+          <li>
+            {{ file.name }}
+            <span class="muted">{{ file.modifiedTime | date:'short' }}</span>
+            <button type="button" (click)="downloadDriveBackup(file)" [disabled]="driveRestoreBusy">Download</button>
+          </li>
+        }
+      </ul>
+    }
+    <p class="muted" style="margin-bottom:0">
+      In-app Drive only sees files created by HarishERP. For a full database restore, use the verified SQL <code>.bak</code> with <code>deployment\scripts\verify-backup.ps1</code>.
+    </p>
+
+    <h4>Gmail backup (SQL backup artifact)</h4>
+    <p class="muted" style="margin-bottom:0">
+      There is no in-app backup (<code>POST /api/control-panel/backup</code> returns 501 by design).
+      Operator script: <code>deployment\scripts\Backup-HarishERP.ps1</code> makes a SQL-native <code>.bak</code>, verifies restore, optionally copies it into your Google Drive sync folder and emails it via <strong>Gmail SMTP + app password</strong> (<code>-SendGmail</code>, env <code>BACKUP_GMAIL_*</code>). Restore + verify: <code>deployment\scripts\verify-backup.ps1</code>. See <code>BACKUP_GMAIL_GAPS.md</code>.
+      <strong>Gmail is not a durable primary backup; backups contain sensitive data; secrets are not included.</strong>
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Trash bin</h3>
+    @if (trash.length) {
+      <table class="data-table">
+        <thead><tr><th>Invoice</th><th>Client</th><th>Deleted</th><th></th></tr></thead>
+        <tbody>
+          @for (bill of trash; track bill.id) {
+            <tr>
+              <td data-label="Invoice">{{ bill.invoiceNumber }}</td>
+              <td data-label="Client">{{ bill.clientName }}</td>
+              <td data-label="Deleted">{{ bill.trashedAt }}</td>
+              <td class="row-actions" data-label="Actions">
+                <button type="button" (click)="restoreBill(bill.id)">Restore</button>
+                <button type="button" class="danger" (click)="purgeBill(bill.id)">Delete forever</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted" style="margin:0">Trash is empty.</p>
+    }
+    @if (trashMessage) { <p class="message error" role="alert">{{ trashMessage }}</p> }
+  </div>
+</div>

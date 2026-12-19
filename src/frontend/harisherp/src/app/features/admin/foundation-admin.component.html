@@ -1,0 +1,310 @@
+<div class="page">
+  <div class="page-head"><div><h2>ERP Foundation</h2></div></div>
+
+  <div class="tabs">
+    <button type="button" class="btn" [class.active]="tab === 'reference'" (click)="tab = 'reference'">Reference data</button>
+    <button type="button" class="btn" [class.active]="tab === 'configuration'" (click)="tab = 'configuration'">Business configuration</button>
+    <button type="button" class="btn" [class.active]="tab === 'suppliers'" (click)="tab = 'suppliers'">Suppliers</button>
+    <button type="button" class="btn" [class.active]="tab === 'package'" (click)="tab = 'package'">Dataset import</button>
+  </div>
+
+  @if (tab === 'reference') {
+    @if (referenceError) { <p class="message error" role="alert">{{ referenceError }}</p> }
+    @if (referenceMessage) { <p class="message ok" role="status">{{ referenceMessage }}</p> }
+
+    <h3>Countries</h3>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>ISO3</th><th>Name</th><th>Dial</th><th>Currency</th><th>Active</th></tr></thead>
+      <tbody>
+        @for (c of countries; track c.code) {
+          <tr>
+            <td data-label="Code">{{ c.code }}</td><td data-label="ISO3">{{ c.iso3 }}</td>
+            <td data-label="Name">{{ c.name }}</td><td data-label="Dial">{{ c.dialCode }}</td>
+            <td data-label="Currency">{{ c.currencyCode }}</td><td data-label="Active">{{ c.isActive ? 'Yes' : 'No' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Indian states and GST state codes</h3>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Name</th><th>GST code</th><th>Kind</th></tr></thead>
+      <tbody>
+        @for (s of states; track s.code) {
+          <tr>
+            <td data-label="Code">{{ s.code }}</td><td data-label="Name">{{ s.name }}</td>
+            <td data-label="GST code">{{ s.gstStateCode }}</td><td data-label="Kind">{{ s.kind }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Currencies</h3>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Name</th><th>Symbol</th><th>Decimals</th></tr></thead>
+      <tbody>
+        @for (c of currencies; track c.code) {
+          <tr>
+            <td data-label="Code">{{ c.code }}</td><td data-label="Name">{{ c.name }}</td>
+            <td data-label="Symbol">{{ c.symbol }}</td><td data-label="Decimals">{{ c.decimalPrecision }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Units of measurement</h3>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Name</th><th>Kind</th><th></th></tr></thead>
+      <tbody>
+        @for (u of units; track u.code) {
+          <tr>
+            <td data-label="Code">{{ u.code }}</td><td data-label="Name">{{ u.name }}</td>
+            <td data-label="Kind">{{ u.kind }}</td>
+            <td class="row-actions">
+              @if (u.isTenantOwned) {
+                <button type="button" class="btn" class="danger" (click)="deactivateReference('units', u)">Deactivate</button>
+              } @else {
+                <span class="badge">platform</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Code <input [(ngModel)]="unitForm.code" maxlength="16" /></label>
+      <label class="field">Name <input [(ngModel)]="unitForm.name" /></label>
+      <label class="field">Kind <input [(ngModel)]="unitForm.kind" placeholder="count" /></label>
+      <button type="button" class="btn" (click)="addUnit()">Add unit</button>
+    </div></div>
+
+    <h3>Payment methods</h3>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Name</th><th></th></tr></thead>
+      <tbody>
+        @for (m of paymentMethods; track m.code) {
+          <tr>
+            <td data-label="Code">{{ m.code }}</td><td data-label="Name">{{ m.name }}</td>
+            <td class="row-actions">
+              @if (m.isTenantOwned) {
+                <button type="button" class="btn" class="danger" (click)="deactivateReference('payment-methods', m)">Deactivate</button>
+              } @else {
+                <span class="badge">platform</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Code <input [(ngModel)]="paymentMethodForm.code" maxlength="24" /></label>
+      <label class="field">Name <input [(ngModel)]="paymentMethodForm.name" /></label>
+      <button type="button" class="btn" (click)="addPaymentMethod()">Add payment method</button>
+    </div></div>
+
+    <h3>Reference lookups</h3>
+    <table class="data-table">
+      <thead><tr><th>Domain</th><th>Code</th><th>Name</th><th>Order</th><th></th></tr></thead>
+      <tbody>
+        @for (l of lookups; track l.domain + '|' + l.code) {
+          <tr>
+            <td data-label="Domain">{{ l.domain }}</td><td data-label="Code">{{ l.code }}</td>
+            <td data-label="Name">{{ l.name }}</td><td data-label="Order">{{ l.sortOrder }}</td>
+            <td class="row-actions">
+              @if (l.isTenantOwned) {
+                <button type="button" class="btn" class="danger" (click)="deactivateReference('lookups', l)">Deactivate</button>
+              } @else {
+                <span class="badge">platform</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Domain <input [(ngModel)]="lookupForm.domain" placeholder="return-reason" /></label>
+      <label class="field">Code <input [(ngModel)]="lookupForm.code" /></label>
+      <label class="field">Name <input [(ngModel)]="lookupForm.name" /></label>
+      <label class="field">Order <input type="number" [(ngModel)]="lookupForm.sortOrder" /></label>
+      <button type="button" class="btn" (click)="addLookup()">Add lookup</button>
+    </div></div>
+
+    <p class="muted">Platform rows are shared and read-only. Your own unit, payment-method and lookup rows are tenant-scoped; a row with the same code as a platform row shadows it for this tenant only. Countries, states and currencies stay platform-owned.</p>
+  }
+
+  @if (tab === 'configuration') {
+    @if (configError) { <p class="message error" role="alert">{{ configError }}</p> }
+    @if (configMessage) { <p class="message ok" role="status">{{ configMessage }}</p> }
+
+    <h3>Resolved values</h3>
+    <p class="muted">Precedence: platform &lt; country &lt; industry &lt; tenant &lt; company &lt; branch &lt; user. Each row shows which scope supplied the value.</p>
+    <table class="data-table">
+      <thead><tr><th>Key</th><th>Value</th><th>Source</th></tr></thead>
+      <tbody>
+        @for (r of resolved; track r.key) {
+          <tr>
+            <td data-label="Key">{{ r.key }}</td><td data-label="Value">{{ valueText(r.value) }}</td>
+            <td data-label="Source"><span class="badge info">{{ r.sourceScope }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Tenant override</h3>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Key <input [(ngModel)]="configForm.key" placeholder="inventory.valuationMethod" /></label>
+      <label class="field">Value (JSON or text) <input [(ngModel)]="configForm.value" placeholder="fifo" /></label>
+      <button type="button" class="btn primary" (click)="saveConfig()">Save override</button>
+    </div></div>
+
+    <h3>Configured entries</h3>
+    <table class="data-table">
+      <thead><tr><th>Key</th><th>Scope</th><th>Scope ref</th><th>Value</th><th>Active</th><th></th></tr></thead>
+      <tbody>
+        @for (e of entries; track e.id) {
+          <tr>
+            <td data-label="Key">{{ e.key }}</td><td data-label="Scope">{{ e.scope }}</td>
+            <td data-label="Scope ref">{{ e.scopeRef || '—' }}</td><td data-label="Value">{{ valueText(e.value) }}</td>
+            <td data-label="Active">{{ e.isActive ? 'Yes' : 'No' }}</td>
+            <td class="row-actions">
+              @if (e.scope !== 'platform' && e.isActive) {
+                <button type="button" class="btn" class="danger" (click)="deactivateEntry(e)">Deactivate</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Change history</h3>
+    <table class="data-table">
+      <thead><tr><th>When</th><th>Key</th><th>Scope</th><th>Action</th><th>Old</th><th>New</th></tr></thead>
+      <tbody>
+        @for (h of history; track h.id) {
+          <tr>
+            <td data-label="When">{{ h.changedAtUtc | date:'dd MMM yyyy HH:mm' }}</td>
+            <td data-label="Key">{{ h.key }}</td>
+            <td data-label="Scope">{{ h.scope }}{{ h.scopeRef ? ' · ' + h.scopeRef : '' }}</td>
+            <td data-label="Action">{{ h.action }}</td>
+            <td data-label="Old">{{ h.oldValueJson || '—' }}</td>
+            <td data-label="New">{{ h.newValueJson || '—' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="muted">No changes recorded yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (tab === 'suppliers') {
+    @if (supplierError) { <p class="message error" role="alert">{{ supplierError }}</p> }
+    @if (supplierMessage) { <p class="message ok" role="status">{{ supplierMessage }}</p> }
+
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Search <input [(ngModel)]="supplierSearch" placeholder="name, GSTIN or city" (keyup.enter)="loadSuppliers()" /></label>
+      <button type="button" class="btn" (click)="loadSuppliers()">Search</button>
+      <button type="button" class="btn" (click)="resetSupplier()">New supplier</button>
+    </div></div>
+
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>GSTIN</th><th>City</th><th>Phone</th><th>Terms</th><th>Active</th><th></th></tr></thead>
+      <tbody>
+        @for (s of suppliers; track s.id) {
+          <tr>
+            <td data-label="Name">{{ s.name }}</td><td data-label="GSTIN">{{ s.gstin || '—' }}</td>
+            <td data-label="City">{{ s.city || '—' }}</td><td data-label="Phone">{{ s.phone || '—' }}</td>
+            <td data-label="Terms">{{ s.paymentTerms || '—' }}</td>
+            <td data-label="Active">{{ s.isActive ? 'Yes' : 'No' }}</td>
+            <td class="row-actions">
+              <button type="button" class="btn" (click)="editSupplier(s)">Edit</button>
+              @if (s.isActive) { <button type="button" class="btn" class="danger" (click)="deactivateSupplier(s)">Deactivate</button> }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">No suppliers yet.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>{{ editingSupplierId ? 'Edit supplier' : 'New supplier' }}</h3>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Name <input [(ngModel)]="supplierForm.name" /></label>
+      <label class="field">GSTIN <input [(ngModel)]="supplierForm.gstin" maxlength="15" /></label>
+      <label class="field">PAN <input [(ngModel)]="supplierForm.pan" maxlength="10" /></label>
+      <label class="field">City <input [(ngModel)]="supplierForm.city" /></label>
+      <label class="field">State <input [(ngModel)]="supplierForm.state" list="erp-state-options" /></label>
+      <datalist id="erp-state-options">@for (s of states; track s.code) {<option [value]="s.name"></option>}</datalist>
+      <label class="field">Phone <input [(ngModel)]="supplierForm.phone" /></label>
+      <label class="field">Email <input [(ngModel)]="supplierForm.email" /></label>
+      <label class="field">Payment terms <input [(ngModel)]="supplierForm.paymentTerms" placeholder="Net 30" /></label>
+      <label class="field">Address <input [(ngModel)]="supplierForm.address" /></label>
+      <button type="button" class="btn primary" (click)="saveSupplier()">{{ editingSupplierId ? 'Save' : 'Add' }}</button>
+    </div></div>
+    <p class="muted">GSTIN is normalised to upper case and its checksum is validated before saving.</p>
+  }
+
+  @if (tab === 'package') {
+    @if (importError) { <p class="message error" role="alert">{{ importError }}</p> }
+    @if (importMessage) { <p class="message ok" role="status">{{ importMessage }}</p> }
+
+    <h3>Dataset groups</h3>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Dataset</th><th>Ownership</th><th>Status</th><th>Records</th><th>Source</th><th>Refresh</th></tr></thead>
+      <tbody>
+        @for (d of datasets; track d.code) {
+          <tr>
+            <td data-label="Code">{{ d.code }}</td><td data-label="Dataset">{{ d.name }}</td>
+            <td data-label="Ownership">{{ d.ownershipLevel }}</td>
+            <td data-label="Status"><span class="badge">{{ d.status }}</span></td>
+            <td data-label="Records">{{ d.recordCount }}</td>
+            <td data-label="Source">{{ d.sourceName }}</td>
+            <td data-label="Refresh">{{ d.refreshCadence }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="muted">Status is honest: <strong>pending-source</strong> means the tables and importer exist but no dataset is bundled. Statutory rows require a source name and version.</p>
+
+    <h3>Import a dataset</h3>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Dataset
+        <select [(ngModel)]="importForm.datasetCode">
+          @for (code of importableDatasets; track code) { <option [value]="code">{{ code }}</option> }
+        </select>
+      </label>
+      <label class="field">Source <input [(ngModel)]="importForm.sourceName" placeholder="LGD / India Post / CBIC" /></label>
+      <label class="field">Source version <input [(ngModel)]="importForm.sourceVersion" placeholder="IND-GEO-LGD-2026-12" /></label>
+      <label class="field">Source URL <input [(ngModel)]="importForm.sourceUrl" /></label>
+      <label class="field">License <input [(ngModel)]="importForm.license" placeholder="GODL-India" /></label>
+      <label class="field">CSV / JSON <input type="file" accept=".csv,.json,text/csv,application/json" (change)="onImportFile($event)" /></label>
+      <button type="button" class="btn" (click)="previewImport()">Validate preview</button>
+    </div></div>
+    <p class="muted">Preview validates every row and stores it; <strong>nothing is written to the reference tables until Apply</strong>. XLSX is rejected because no spreadsheet parser is installed — save the sheet as CSV.</p>
+
+    @if (importBatch) {
+      <h3>Preview: {{ importBatch.datasetCode }}</h3>
+      <p>
+        {{ importBatch.totalRecords }} rows:
+        <strong>{{ importBatch.validRecords }}</strong> valid,
+        <strong>{{ importBatch.errorRecords }}</strong> rejected.
+      </p>
+      @if (importErrors.length) {
+        <table class="data-table">
+          <thead><tr><th>Row</th><th>Error</th><th>Data</th></tr></thead>
+          <tbody>
+            @for (e of importErrors; track e.rowNumber) {
+              <tr>
+                <td data-label="Row">{{ e.rowNumber }}</td>
+                <td data-label="Error">{{ e.error }}</td>
+                <td data-label="Data">{{ e.dataJson }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+      <div class="list-toolbar"><div class="list-filters">
+        <button type="button" class="btn primary" [disabled]="!importBatch.validRecords" (click)="applyImport()">Apply {{ importBatch.validRecords }} valid rows</button>
+      </div></div>
+    }
+  }
+</div>

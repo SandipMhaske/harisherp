@@ -1,0 +1,30 @@
+<div class="page">
+  <div class="page-head"><div><h2>Client Credits</h2></div></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+    <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="field">Client
+        <select [(ngModel)]="clientId" (change)="loadCredit()"><option value="">Select client</option>@for (c of clients; track c.id) { <option [value]="c.id">{{ c.name }}</option> }</select></label>
+      <button type="button" class="btn" (click)="loadCredit()" [disabled]="!clientId">Refresh</button>
+    </div>
+  </div>
+  @if (credit) {
+    <div class="stats">
+      <div class="stat"><div class="label">Available credit</div><div class="value">{{ credit.available | currency:'INR':'symbol':'1.2-2' }}</div></div>
+    </div>
+    <table><thead><tr><th>Invoice</th><th>Date</th><th class="num">Overpaid</th></tr></thead><tbody>
+      @for (s of credit.sources; track s.billId) { <tr><td>{{ s.invoiceNumber }}</td><td>{{ s.invoiceDate | date:'dd MMM yyyy' }}</td><td class="num">{{ s.overpaid | currency:'INR':'symbol':'1.2-2' }}</td></tr> } @empty { <tr><td colspan="3" class="muted">No overpayments.</td></tr> }
+    </tbody></table>
+  }
+  <div class="card" style="margin-top:16px">
+    <h3>Apply credit to invoice</h3>
+    <div class="grid">
+      <label class="field">Target invoice
+        <select [(ngModel)]="targetId">@for (i of invoices; track i.id) { <option [value]="i.id">{{ i.invoiceNumber }} — {{ i.clientName }}</option> }</select></label>
+      <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="amount" /></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" [disabled]="saving" (click)="apply()">Apply credit</button></div>
+    <pre style="margin-top:12px">{{ result | json }}</pre>
+  </div>
+</div>

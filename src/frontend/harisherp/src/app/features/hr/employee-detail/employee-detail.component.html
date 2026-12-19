@@ -1,0 +1,122 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h2>{{ employee?.name || 'Employee' }}</h2>
+    </div>
+    @if (employee) {
+      <span class="badge" [class.ok]="employee.active" [class.bad]="!employee.active">{{ employee.active ? 'active' : 'inactive' }}</span>
+    }
+    <div class="spacer"></div>
+    <a class="btn" routerLink="/hr">Back to HR</a>
+    <a class="btn" routerLink="/payroll">Payroll</a>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (loading) {
+    <p class="muted">Loading employee…</p>
+  } @else if (error && !employee) {
+    <p class="message error" role="alert">{{ error }}</p>
+  } @else if (employee) {
+    <div class="stats" style="margin-bottom:16px">
+      <app-kpi-card label="Monthly salary" [value]="money(employee.monthlySalary)" hint="On record" />
+      <app-kpi-card label="Present this month" [value]="presentCount" hint="Marked P" tone="ok" />
+      <app-kpi-card label="Absent this month" [value]="absentCount" hint="Marked A" [tone]="absentCount ? 'warn' : 'default'" />
+      <app-kpi-card label="Leave pending" [value]="pendingLeaves" hint="Awaiting decision" [tone]="pendingLeaves ? 'warn' : 'default'" />
+      <app-kpi-card label="Leave balance" [value]="totalBalance" hint="Across types this year" />
+      @if (lastPayslip) {
+        <app-kpi-card label="Last net pay" [value]="money(lastPayslip.net)" [hint]="lastPayslip.paidDays + ' paid days'" />
+      }
+    </div>
+
+    <div class="card">
+      <h3>Employment</h3>
+      <div class="summary-line"><span class="muted">Phone</span><strong>{{ employee.phone || '—' }}</strong></div>
+      <div class="summary-line"><span class="muted">Date of joining</span><strong>{{ (employee.doj | date:'dd MMM yyyy') || '—' }}</strong></div>
+      <div class="summary-line"><span class="muted">Employment type</span><strong>{{ employee.employmentType || '—' }}</strong></div>
+      <div class="summary-line"><span class="muted">Reporting manager</span><strong>{{ employee.reportingManager || '—' }}</strong></div>
+    </div>
+
+    <div class="card">
+      <h3>Attendance this month</h3>
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (a of attendance; track a.id) {
+            <tr>
+              <td data-label="Date">{{ a.date | date:'dd MMM yyyy' }}</td>
+              <td data-label="Status"><span class="badge" [class.ok]="statusClass(a.status) === 'ok'" [class.warn]="statusClass(a.status) === 'warn'" [class.bad]="statusClass(a.status) === 'bad'">{{ a.status }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="muted">No attendance recorded this month.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Leave requests</h3>
+      <table class="data-table">
+        <thead><tr><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th>Reason</th><th></th></tr></thead>
+        <tbody>
+          @for (l of leaves; track l.id) {
+            <tr>
+              <td data-label="Type">{{ leaveTypeName(l.leaveTypeId) }}</td>
+              <td data-label="From">{{ l.fromDate | date:'dd MMM' }}</td>
+              <td data-label="To">{{ l.toDate | date:'dd MMM' }}</td>
+              <td class="num" data-label="Days">{{ leaveDays(l) }}</td>
+              <td data-label="Status"><span class="badge" [class.ok]="statusClass(l.status) === 'ok'" [class.warn]="statusClass(l.status) === 'warn'" [class.bad]="statusClass(l.status) === 'bad'">{{ l.status }}</span></td>
+              <td data-label="Reason">{{ l.reason || '—' }}</td>
+              <td class="row-actions" data-label="Actions">
+                @if (l.status === 'pending') {
+                  <button type="button" class="primary" (click)="setLeaveStatus(l, 'approved')">Approve</button>
+                  <button type="button" class="danger" (click)="setLeaveStatus(l, 'rejected')">Reject</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="muted">No leave requests.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Leave balances</h3>
+      <table class="data-table">
+        <thead><tr><th>Type</th><th class="num">Opening</th><th class="num">Accrued</th><th class="num">Used</th><th class="num">Balance</th></tr></thead>
+        <tbody>
+          @for (b of balances; track b.id) {
+            <tr>
+              <td data-label="Type">{{ leaveTypeName(b.leaveTypeId) }}</td>
+              <td class="num" data-label="Opening">{{ b.openingBalance }}</td>
+              <td class="num" data-label="Accrued">{{ b.accrued }}</td>
+              <td class="num" data-label="Used">{{ b.used }}</td>
+              <td class="num" data-label="Balance"><strong>{{ b.balance }}</strong></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="muted">No leave balance rows for this year.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Payslips</h3>
+      <table class="data-table">
+        <thead><tr><th class="num">Paid days</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th></tr></thead>
+        <tbody>
+          @for (p of payslips; track p.id) {
+            <tr>
+              <td class="num" data-label="Paid days">{{ p.paidDays }}</td>
+              <td class="num" data-label="Gross">{{ p.gross | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td class="num" data-label="Deductions">{{ p.deductions | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td class="num" data-label="Net"><strong>{{ p.net | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="muted">No payslips for this employee.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

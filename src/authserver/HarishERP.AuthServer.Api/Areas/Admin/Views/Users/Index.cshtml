@@ -1,0 +1,119 @@
+@model List<HarishERP.AuthServer.Models.AppUser>
+@{
+    ViewData["Title"] = "Users";
+    var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>>;
+    var tenants = ViewBag.Tenants as IEnumerable<string> ?? Array.Empty<string>();
+    var selectedTenant = (string?)ViewBag.Tenant ?? "";
+    var q = (string?)ViewBag.Q ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+        <h2 class="mb-0"><i class="bi bi-people"></i> Users</h2>
+        <div class="text-muted small">Manage sign-in accounts across tenants.</div>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add User
+    </a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input name="q" value="@q" class="form-control" placeholder="Username, name, email" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Tenant</label>
+                <select name="tenant" class="form-select">
+                    <option value="">All tenants</option>
+                    @foreach (var t in tenants)
+                    {
+                        var label = string.IsNullOrWhiteSpace(t) ? "(platform / no tenant)" : t;
+                        <option value="@t" selected="@(t == selectedTenant)">@label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Tenant</th>
+                    <th>Roles</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-muted">No users found.</td></tr>
+                }
+                @foreach (var user in Model)
+                {
+                    var roles = userRoles != null && userRoles.ContainsKey(user.Id) ? userRoles[user.Id] : null;
+                    <tr>
+                        <td><strong>@user.UserName</strong></td>
+                        <td>@user.Name</td>
+                        <td>@(string.IsNullOrWhiteSpace(user.Email) ? "-" : user.Email)</td>
+                        <td>@(string.IsNullOrWhiteSpace(user.TenantKey) ? "platform" : user.TenantKey)</td>
+                        <td>
+                            @if (roles != null && roles.Any())
+                            {
+                                foreach (var role in roles)
+                                {
+                                    <span class="badge bg-primary me-1">@role</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">No roles</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.Active)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-action="Details" asp-route-id="@user.Id" class="btn btn-sm btn-outline-info" title="Details"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="ManageRoles" asp-route-id="@user.Id" class="btn btn-sm btn-outline-secondary" title="Roles"><i class="bi bi-shield"></i></a>
+                            <a asp-action="ResetPassword" asp-route-id="@user.Id" class="btn btn-sm btn-outline-warning" title="Reset password"><i class="bi bi-key"></i></a>
+                            <form asp-action="ToggleActive" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Toggle active"><i class="bi bi-toggle-on"></i></button>
+                            </form>
+                            <form asp-action="Delete" method="post" style="display: inline;" onsubmit="return confirm('Delete this user?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

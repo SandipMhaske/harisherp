@@ -1,0 +1,28 @@
+<div class="page">
+  <div class="page-head"><div><h2>Payroll Reports</h2></div></div>
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="tabs">
+    <button type="button" [class.active]="tab==='register'" (click)="setTab('register')">Register</button>
+    <button type="button" [class.active]="tab==='departments'" (click)="setTab('departments')">Departments</button>
+    <button type="button" [class.active]="tab==='summary'" (click)="setTab('summary')">Summary</button>
+    <button type="button" [class.active]="tab==='payments'" (click)="setTab('payments')">Payments</button>
+    <button type="button" [class.active]="tab==='statutory'" (click)="setTab('statutory')">Statutory</button>
+    <button type="button" [class.active]="tab==='audit'" (click)="setTab('audit')">Audit</button>
+  </div>
+  <div class="list-toolbar">
+    <div class="list-filters">
+      @if (tab==='register' || tab==='departments' || tab==='audit') { <label class="field">From <input type="date" [(ngModel)]="from" /></label><label class="field">To <input type="date" [(ngModel)]="to" /></label> }
+      @if (tab==='summary') { <label class="field">Year <input type="number" [(ngModel)]="year" /></label> }
+      @if (tab==='payments' || tab==='statutory') { <label class="field">Month (YYYY-MM) <input [(ngModel)]="month" /></label> }
+      @if (tab==='audit') { <label class="field">Resource <input [(ngModel)]="resource" placeholder="optional" /></label> }
+      <button type="button" class="btn primary" (click)="load()">Load</button>
+    </div>
+  </div>
+  @if (data) {
+    <div class="card">
+      <pre style="white-space:pre-wrap;margin:0;font-size:.8rem">{{ data | json }}</pre>
+    </div>
+  } @else {
+    <p class="muted">Select a report and click Load.</p>
+  }
+</div>

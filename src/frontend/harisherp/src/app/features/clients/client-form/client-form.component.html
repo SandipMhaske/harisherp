@@ -1,0 +1,33 @@
+<div class="page" style="max-width:960px">
+  <div class="page-head"><div><h2>New Customer</h2></div><div class="spacer"></div><a class="btn" routerLink="/clients">Cancel</a></div>
+
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card">
+    <form (ngSubmit)="submit()" class="grid">
+      <label class="field">Name
+        <input [(ngModel)]="name" name="name" placeholder="Name" required />
+      </label>
+      <label class="field">Phone
+        <input [(ngModel)]="phone" name="phone" type="tel" placeholder="Phone" autocomplete="tel" />
+      </label>
+      <label class="field">GSTIN
+        <input [(ngModel)]="gstin" name="gstin" placeholder="GSTIN" />
+      </label>
+      <label class="field">State
+        <select [(ngModel)]="state" name="state">
+          <option value="">Select state</option>
+          @for (s of states; track s.code) { <option [value]="s.name">{{ s.name }}</option> }
+        </select>
+      </label>
+      <label class="field">City
+        <input [(ngModel)]="city" name="city" placeholder="City" autocomplete="address-level2" />
+      </label>
+      <label class="field">Customer group
+        <select [(ngModel)]="group" name="group">
+          @for (g of groups; track g) { <option [value]="g">{{ g }}</option> }
+        </select>
+      </label>
+      <div class="field" style="grid-column:1 / -1"><span>&nbsp;</span><button class="primary" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button></div>
+    </form>
+  </div>
+</div>

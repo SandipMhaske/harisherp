@@ -1,0 +1,64 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h2>All Invoices</h2>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn" routerLink="/invoices/new" [queryParams]="{ type: 'credit-note' }">+ New Credit Note</a>
+    <a class="btn primary" routerLink="/invoices/new">+ New</a>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="search-field">
+        <span class="search-icon" aria-hidden="true">&#9906;</span>
+        <input type="search" [ngModel]="search" (ngModelChange)="onSearchChange($event)" placeholder="Search invoices" aria-label="Search invoices" />
+      </label>
+      <select class="filter-select" [ngModel]="statusFilter" (ngModelChange)="statusFilter = $event; onStatusChange()" aria-label="Status filter">
+        <option value="all">All statuses</option>
+        <option value="open">Outstanding</option>
+        <option value="unpaid">Unpaid</option>
+        <option value="partial">Partially paid</option>
+        <option value="paid">Paid</option>
+      </select>
+    </div>
+    <span class="muted">{{ totalCount }} matching</span>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Number</th><th>Type</th><th>Date</th><th>Client</th><th class="num">Total</th><th class="num">Paid</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (i of filtered; track i.id) {
+        <tr>
+          <td data-label="Number"><strong><a [routerLink]="['/invoices', i.id]">{{ i.invoiceNumber }}</a></strong>@if (i.attachmentCount) { <span class="badge info attachment-badge" title="Has an attached file">Attachment</span> }</td>
+          <td data-label="Type">{{ typeLabel(i.invoiceType) }}</td>
+          <td data-label="Date">{{ i.invoiceDate | date:'dd MMM yyyy' }}</td>
+          <td data-label="Client">{{ i.clientName || '-' }}</td>
+          <td class="num" data-label="Total">{{ i.total | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="num" data-label="Paid">{{ i.paidAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td data-label="Status"><span class="badge" [class.ok]="statusClass(i.paymentStatus) === 'ok'" [class.warn]="statusClass(i.paymentStatus) === 'warn'" [class.bad]="statusClass(i.paymentStatus) === 'bad'" [class.info]="statusClass(i.paymentStatus) === 'info'">{{ i.paymentStatus || 'unpaid' }}</span></td>
+          <td class="row-actions" data-label="Actions">
+            @if (i.paymentStatus !== 'paid') {
+              <button type="button" (click)="remind(i)">Remind</button>
+            }
+            <button type="button" [disabled]="openingId === i.id" (click)="open(i)">{{ openingId === i.id ? 'Opening...' : 'Print' }}</button>
+            <button type="button" class="danger" (click)="remove(i)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">No invoices match this filter.</td></tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="list-toolbar" style="margin-top:12px">
+    <button type="button" class="btn" [disabled]="page <= 1" (click)="go(-1)">Previous</button>
+    <span class="muted">Page {{ page }} of {{ totalPages }}</span>
+    <button type="button" class="btn" [disabled]="page >= totalPages" (click)="go(1)">Next</button>
+  </div>
+</div>

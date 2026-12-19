@@ -1,0 +1,268 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Payroll</h2></div>
+    <div class="spacer"></div>
+    <a class="btn" routerLink="/payroll/setup">Payroll setup</a>
+    <a class="btn" routerLink="/reports">Payroll reports</a>
+  </div>
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Employees" [value]="employees.length" hint="On the payroll" />
+    <app-kpi-card label="Payroll periods" [value]="periods.length" [hint]="runs.length + ' runs'" />
+    <app-kpi-card label="Latest run net" [value]="latestNetLabel" [hint]="latestRun ? ('Status: ' + latestRun.status) : 'No runs yet'" />
+    <app-kpi-card label="Payslips" [value]="payslips.length" hint="Generated" />
+    <app-kpi-card label="Salary payments due" [value]="money(pendingPaymentsAmount)" [hint]="pendingPayments.length + ' pending'" [tone]="pendingPayments.length ? 'warn' : 'default'" />
+    <app-kpi-card label="Open settlements" [value]="openSettlements" hint="Full & final pending" [tone]="openSettlements ? 'warn' : 'default'" />
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab === 'periods'" (click)="tab = 'periods'">Periods</button>
+    <button type="button" [class.active]="tab === 'runs'" (click)="tab = 'runs'">Runs</button>
+    <button type="button" [class.active]="tab === 'payslips'" (click)="tab = 'payslips'">Payslips</button>
+    <button type="button" [class.active]="tab === 'payments'" (click)="tab = 'payments'">Salary payments</button>
+    <button type="button" [class.active]="tab === 'settlements'" (click)="tab = 'settlements'">Settlements</button>
+  </div>
+
+  @if (tab === 'periods') {
+    <div class="card">
+      <h3>Open a payroll period</h3>
+      <form class="grid" (ngSubmit)="createPeriod()">
+        <label class="field">Year <input name="year" type="number" [(ngModel)]="periodForm.year" (ngModelChange)="clearFieldError('year')" [attr.aria-invalid]="errors['year'] ? 'true' : null" [attr.aria-describedby]="errors['year'] ? 'year-error' : null" />@if (errors['year']) { <small id="year-error" class="field-error">{{ errors['year'] }}</small> }</label>
+        <label class="field">Month <input name="month" type="number" min="1" max="12" [(ngModel)]="periodForm.month" (ngModelChange)="clearFieldError('month')" [attr.aria-invalid]="errors['month'] ? 'true' : null" [attr.aria-describedby]="errors['month'] ? 'month-error' : null" />@if (errors['month']) { <small id="month-error" class="field-error">{{ errors['month'] }}</small> }</label>
+        <label class="field">Start date <input name="start" type="date" [(ngModel)]="periodForm.startDate" /></label>
+        <label class="field">End date <input name="end" type="date" [(ngModel)]="periodForm.endDate" /></label>
+        <label class="field">Status
+          <select name="status" [(ngModel)]="periodForm.status">
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <div class="field"><span>&nbsp;</span><button class="primary" type="submit">Create period</button></div>
+      </form>
+    </div>
+
+    <table>
+      <thead><tr><th>Period</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (p of periods; track p.id) {
+          <tr>
+            <td>{{ p.month }}/{{ p.year }}</td>
+            <td>{{ p.startDate | date:'dd MMM yyyy' }}</td>
+            <td>{{ p.endDate | date:'dd MMM yyyy' }}</td>
+            <td><span class="badge" [class.ok]="p.status === 'closed'" [class.info]="p.status === 'open'">{{ p.status }}</span></td>
+            <td class="row-actions">
+              <button type="button" (click)="setPeriodStatus(p, p.status === 'open' ? 'closed' : 'open')">{{ p.status === 'open' ? 'Close' : 'Reopen' }}</button>
+              <button type="button" class="danger" (click)="deletePeriod(p)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No payroll periods yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (tab === 'runs') {
+    <div class="card">
+      <h3>New payroll run</h3>
+      <div class="list-toolbar">
+        <div class="list-filters">
+          <label class="field">Payroll period
+            <select [(ngModel)]="runForm.payrollPeriodId" (ngModelChange)="clearFieldError('payrollPeriodId')" [attr.aria-invalid]="errors['payrollPeriodId'] ? 'true' : null" [attr.aria-describedby]="errors['payrollPeriodId'] ? 'run-period-error' : null">
+              <option value="">Select period</option>
+              @for (p of periods; track p.id) { <option [value]="p.id">{{ p.month }}/{{ p.year }} ({{ p.status }})</option> }
+            </select>
+            @if (errors['payrollPeriodId']) { <small id="run-period-error" class="field-error">{{ errors['payrollPeriodId'] }}</small> }
+          </label>
+          <button type="button" class="btn primary" (click)="createRun()">Create run</button>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Period</th><th>Status</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th>Approved</th><th>Finalized</th><th></th></tr></thead>
+      <tbody>
+        @for (r of runs; track r.id) {
+          <tr>
+            <td>{{ periodLabel(r.payrollPeriodId) }}</td>
+            <td><span class="badge" [class.ok]="r.status === 'finalized'" [class.info]="r.status === 'approved'" [class.warn]="r.status === 'draft'">{{ r.status }}</span></td>
+            <td class="num">{{ r.totalGrossEarnings | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ r.totalDeductions | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num"><strong>{{ r.totalNetPay | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+            <td>{{ r.approvedAt ? (r.approvedAt | date:'dd MMM') : '—' }}</td>
+            <td>{{ r.finalizedAt ? (r.finalizedAt | date:'dd MMM') : '—' }}</td>
+            <td class="row-actions">
+              <button type="button" [disabled]="r.status !== 'draft'" (click)="submitRun(r)">Submit</button>
+              <button type="button" [disabled]="r.status === 'finalized'" (click)="approveRun(r)">Approve</button>
+              <button type="button" [disabled]="r.status === 'finalized'" (click)="rejectRun(r)">Reject</button>
+              <button type="button" [disabled]="r.status !== 'approved'" (click)="finalizeRun(r)">Finalize</button>
+              <button type="button" (click)="generatePayslips(r)">Generate payslips</button>
+              <button type="button" class="danger" [disabled]="r.status === 'finalized'" (click)="deleteRun(r)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="muted">No payroll runs yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (tab === 'payslips') {
+    <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">Run
+          <select [(ngModel)]="payslipRunId">
+            <option value="">All runs</option>
+            @for (r of runs; track r.id) { <option [value]="r.id">{{ periodLabel(r.payrollPeriodId) }} ? {{ r.status }}</option> }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Employee</th><th>Department</th><th>Designation</th><th class="num">Paid days</th><th class="num">Gross</th><th class="num">PF</th><th class="num">ESI</th><th class="num">PT</th><th class="num">TDS</th><th class="num">Deductions</th><th class="num">Net</th></tr></thead>
+      <tbody>
+        @for (p of visiblePayslips; track p.id) {
+          <tr>
+            <td>{{ p.employeeName || employeeName(p.employeeId) }}</td>
+            <td>{{ p.department || '—' }}</td>
+            <td>{{ p.designation || '—' }}</td>
+            <td class="num">{{ p.paidDays }}</td>
+            <td class="num">{{ p.gross | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ (p.pfEmployee || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ (p.esiEmployee || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ (p.professionalTax || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ (p.tds || 0) | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ p.deductions | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num"><strong>{{ p.net | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="11" class="muted">No payslips yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (tab === 'payments') {
+    <div class="card">
+      <h3>Record salary payment</h3>
+      <form class="grid" (ngSubmit)="createPayment()">
+        <label class="field">Employee
+          <select name="employee" [(ngModel)]="paymentForm.employeeId" (ngModelChange)="clearFieldError('paymentEmployeeId')" [attr.aria-invalid]="errors['paymentEmployeeId'] ? 'true' : null" [attr.aria-describedby]="errors['paymentEmployeeId'] ? 'payment-employee-error' : null">
+            <option value="">Select employee</option>
+            @for (e of employees; track e.id) { <option [value]="e.id">{{ e.name }}</option> }
+          </select>
+          @if (errors['paymentEmployeeId']) { <small id="payment-employee-error" class="field-error">{{ errors['paymentEmployeeId'] }}</small> }
+        </label>
+        <label class="field">Payroll run
+          <select name="run" [(ngModel)]="paymentForm.payrollRunId">
+            <option value="">—</option>
+            @for (r of runs; track r.id) { <option [value]="r.id">{{ periodLabel(r.payrollPeriodId) }}</option> }
+          </select>
+        </label>
+        <label class="field">Amount <input name="amount" type="number" step="0.01" [(ngModel)]="paymentForm.amount" (ngModelChange)="clearFieldError('paymentAmount')" [attr.aria-invalid]="errors['paymentAmount'] ? 'true' : null" [attr.aria-describedby]="errors['paymentAmount'] ? 'payment-amount-error' : null" />@if (errors['paymentAmount']) { <small id="payment-amount-error" class="field-error">{{ errors['paymentAmount'] }}</small> }</label>
+        <label class="field">Date <input name="date" type="date" [(ngModel)]="paymentForm.date" (ngModelChange)="clearFieldError('paymentDate')" [attr.aria-invalid]="errors['paymentDate'] ? 'true' : null" [attr.aria-describedby]="errors['paymentDate'] ? 'payment-date-error' : null" />@if (errors['paymentDate']) { <small id="payment-date-error" class="field-error">{{ errors['paymentDate'] }}</small> }</label>
+        <label class="field">Mode <input name="mode" [(ngModel)]="paymentForm.mode" /></label>
+        <label class="field">Method <input name="method" [(ngModel)]="paymentForm.method" /></label>
+        <label class="field">Reference <input name="ref" [(ngModel)]="paymentForm.referenceNo" /></label>
+        <div class="field"><span>&nbsp;</span><button class="primary" type="submit">Record payment</button></div>
+      </form>
+    </div>
+
+    <table>
+      <thead><tr><th>Employee</th><th>Date</th><th class="num">Amount</th><th>Mode</th><th>Reference</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (p of payments; track p.id) {
+          <tr>
+            <td>{{ employeeName(p.employeeId) }}</td>
+            <td>{{ p.date | date:'dd MMM yyyy' }}</td>
+            <td class="num">{{ p.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td>{{ p.mode || p.method }}</td>
+            <td>{{ p.referenceNo || '—' }}</td>
+            <td><span class="badge" [class.ok]="p.status === 'paid'" [class.bad]="p.status === 'failed'" [class.warn]="p.status === 'pending' || p.status === 'processing'">{{ p.status }}</span></td>
+            <td class="row-actions">
+              <button type="button" [disabled]="p.status === 'paid'" (click)="setPaymentStatus(p, 'paid')">Mark paid</button>
+              <button type="button" [disabled]="p.status === 'failed'" (click)="setPaymentStatus(p, 'failed')">Failed</button>
+              <button type="button" class="danger" (click)="deletePayment(p)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">No salary payments yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (tab === 'settlements') {
+    <div class="card">
+      <h3>New full-and-final settlement</h3>
+      <form class="grid" (ngSubmit)="createSettlement()">
+        <label class="field">Employee
+          <select name="settleEmployee" [(ngModel)]="settlementForm.employeeId" (ngModelChange)="clearFieldError('settlementEmployeeId')" [attr.aria-invalid]="errors['settlementEmployeeId'] ? 'true' : null" [attr.aria-describedby]="errors['settlementEmployeeId'] ? 'settlement-employee-error' : null">
+            <option value="">Select employee</option>
+            @for (e of employees; track e.id) { <option [value]="e.id">{{ e.name }}</option> }
+          </select>
+          @if (errors['settlementEmployeeId']) { <small id="settlement-employee-error" class="field-error">{{ errors['settlementEmployeeId'] }}</small> }
+        </label>
+        <label class="field">Separation date <input name="separation" type="date" [(ngModel)]="settlementForm.separationDate" (ngModelChange)="clearFieldError('separationDate')" [attr.aria-invalid]="errors['separationDate'] ? 'true' : null" [attr.aria-describedby]="errors['separationDate'] ? 'separation-date-error' : null" />@if (errors['separationDate']) { <small id="separation-date-error" class="field-error">{{ errors['separationDate'] }}</small> }</label>
+        <label class="field">Amount <input name="settleAmount" type="number" step="0.01" [(ngModel)]="settlementForm.amount" (ngModelChange)="clearFieldError('settlementAmount')" [attr.aria-invalid]="errors['settlementAmount'] ? 'true' : null" [attr.aria-describedby]="errors['settlementAmount'] ? 'settlement-amount-error' : null" />@if (errors['settlementAmount']) { <small id="settlement-amount-error" class="field-error">{{ errors['settlementAmount'] }}</small> }</label>
+        <label class="field">Status
+          <select name="settleStatus" [(ngModel)]="settlementForm.status">
+            <option value="draft">Draft</option>
+            <option value="approved">Approved</option>
+            <option value="paid">Paid</option>
+          </select>
+        </label>
+        <label class="field" style="grid-column: span 2">Note <input name="settleNote" [(ngModel)]="settlementForm.note" /></label>
+        <div class="field"><span>&nbsp;</span><button class="primary" type="submit">Create settlement</button></div>
+      </form>
+    </div>
+
+    <table>
+      <thead><tr><th>Employee</th><th>Separation</th><th class="num">Amount</th><th>Status</th><th>Note</th><th></th></tr></thead>
+      <tbody>
+        @for (s of settlements; track s.id) {
+          <tr>
+            <td>{{ employeeName(s.employeeId) }}</td>
+            <td>{{ s.separationDate | date:'dd MMM yyyy' }}</td>
+            <td class="num">{{ s.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td><span class="badge" [class.ok]="s.status === 'paid'" [class.info]="s.status === 'approved'" [class.warn]="s.status === 'draft'">{{ s.status }}</span></td>
+            <td>{{ s.note || '—' }}</td>
+            <td class="row-actions">
+              <button type="button" (click)="startEditSettlement(s)">Edit</button>
+              <button type="button" class="danger" (click)="deleteSettlement(s)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="muted">No settlements yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (editingSettlement) {
+  <div class="modal-backdrop" (click)="editingSettlement = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Edit settlement</h3>
+      <div class="grid">
+        <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="editingSettlement.amount" (ngModelChange)="clearFieldError('editAmount')" [attr.aria-invalid]="errors['editAmount'] ? 'true' : null" [attr.aria-describedby]="errors['editAmount'] ? 'edit-amount-error' : null" />@if (errors['editAmount']) { <small id="edit-amount-error" class="field-error">{{ errors['editAmount'] }}</small> }</label>
+        <label class="field">Status
+          <select [(ngModel)]="editingSettlement.status">
+            <option value="draft">Draft</option>
+            <option value="approved">Approved</option>
+            <option value="paid">Paid</option>
+          </select>
+        </label>
+        <label class="field" style="grid-column: span 2">Note <input [(ngModel)]="editingSettlement.note" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" (click)="saveSettlement()">Save</button>
+        <button type="button" (click)="editingSettlement = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,177 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>CRM &amp; projects</h2></div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab === 'crm'" (click)="tab = 'crm'">CRM</button>
+    <button type="button" [class.active]="tab === 'projects'" (click)="tab = 'projects'">Projects</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  @if (tab === 'crm') {
+    <div class="grid">
+      <div class="card">
+        <h3>New lead</h3>
+        <div class="grid">
+          <label class="field">Name <input [(ngModel)]="leadForm.name" /></label>
+          <label class="field">Company <input [(ngModel)]="leadForm.company" /></label>
+          <label class="field">Phone <input [(ngModel)]="leadForm.phone" /></label>
+          <label class="field">Email <input [(ngModel)]="leadForm.email" /></label>
+          <label class="field">Source <input [(ngModel)]="leadForm.source" placeholder="Referral, website…" /></label>
+          <label class="field">Notes <input [(ngModel)]="leadForm.notes" /></label>
+        </div>
+        <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="createLead()">Create lead</button></div>
+      </div>
+
+      <div class="card">
+        <h3>New opportunity</h3>
+        <div class="grid">
+          <label class="field">Title <input [(ngModel)]="oppForm.title" /></label>
+          <label class="field">Lead
+            <select [(ngModel)]="oppForm.leadId"><option value="">—</option>@for (l of leads; track l.id) { <option [value]="l.id">{{ l.name }} · {{ l.company }}</option> }</select>
+          </label>
+          <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="oppForm.amount" /></label>
+          <label class="field">Close date <input type="date" [(ngModel)]="oppForm.closeDate" /></label>
+        </div>
+        <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="createOpp()">Create opportunity</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Lead pipeline</h3>
+      <table>
+        <thead><tr><th>Name</th><th>Company</th><th>Phone</th><th>Status</th><th>Move to</th></tr></thead>
+        <tbody>
+          @for (l of leads; track l.id) {
+            <tr>
+              <td><strong>{{ l.name }}</strong></td><td>{{ l.company }}</td><td>{{ l.phone }}</td>
+              <td><span class="badge" [class.ok]="l.status === 'won'" [class.warn]="l.status === 'lost'">{{ l.status }}</span></td>
+              <td class="row-actions">
+                @for (s of ['new','qualified','proposal','won','lost']; track s) {
+                  <button type="button" [disabled]="l.status === s" (click)="setLeadStatus(l, s)">{{ s }}</button>
+                }
+              </td>
+            </tr>
+          } @empty { <tr><td colspan="5" class="muted">No leads yet.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Opportunities</h3>
+      <table>
+        <thead><tr><th>Title</th><th class="num">Amount</th><th>Stage</th><th>Close</th><th>Move to</th></tr></thead>
+        <tbody>
+          @for (o of opportunities; track o.id) {
+            <tr>
+              <td><strong>{{ o.title }}</strong></td>
+              <td class="num">{{ o.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td><span class="badge" [class.ok]="o.stage === 'won'" [class.warn]="o.stage === 'lost'">{{ o.stage }}</span></td>
+              <td>{{ o.closeDate ? (o.closeDate | date:'dd MMM yyyy') : '—' }}</td>
+              <td class="row-actions">
+                @for (s of ['prospect','proposal','negotiation','won','lost']; track s) {
+                  <button type="button" [disabled]="o.stage === s" (click)="setOppStage(o, s)">{{ s }}</button>
+                }
+              </td>
+            </tr>
+          } @empty { <tr><td colspan="5" class="muted">No opportunities yet.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (tab === 'projects') {
+    <div class="card">
+      <h3>New project</h3>
+      <div class="grid">
+        <label class="field">Name <input [(ngModel)]="projectForm.name" /></label>
+        <label class="field">Client
+          <select [(ngModel)]="projectForm.clientId"><option value="">—</option>@for (c of clients; track c.id) { <option [value]="c.id">{{ c.name }}</option> }</select>
+        </label>
+        <label class="field">Due date <input type="date" [(ngModel)]="projectForm.dueDate" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="createProject()">Create project</button></div>
+    </div>
+
+    <div class="card">
+      <h3>Projects</h3>
+      <table>
+        <thead><tr><th>Name</th><th>Client</th><th>Status</th><th>Due</th><th></th></tr></thead>
+        <tbody>
+          @for (p of projects; track p.id) {
+            <tr>
+              <td><strong>{{ p.name }}</strong></td>
+              <td>{{ p.clientId ? clientName(p.clientId) : '—' }}</td>
+              <td><span class="badge" [class.ok]="p.status === 'completed'" [class.warn]="p.status === 'cancelled'">{{ p.status }}</span></td>
+              <td>{{ p.dueDate ? (p.dueDate | date:'dd MMM yyyy') : '—' }}</td>
+              <td class="row-actions">
+                <button type="button" (click)="openProject(p)">Tasks</button>
+                <button type="button" (click)="setProjectStatus(p, 'completed')">Complete</button>
+                <button type="button" (click)="setProjectStatus(p, 'on-hold')">Hold</button>
+              </td>
+            </tr>
+          } @empty { <tr><td colspan="5" class="muted">No projects yet.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selectedProject) {
+      <div class="grid">
+        <div class="card">
+          <h3>{{ selectedProject.name }} tasks</h3>
+          <div class="list-toolbar">
+            <div class="list-filters">
+              <label class="field">Title <input [(ngModel)]="taskForm.title" /></label>
+              <label class="field">Assignee <input [(ngModel)]="taskForm.assignee" /></label>
+              <label class="field">Due <input type="date" [(ngModel)]="taskForm.dueDate" /></label>
+              <button class="btn primary" type="button" (click)="addTask()">Add task</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Task</th><th>Assignee</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              @for (t of tasks; track t.id) {
+                <tr>
+                  <td><strong>{{ t.title }}</strong></td><td>{{ t.assignee || '—' }}</td>
+                  <td>{{ t.dueDate ? (t.dueDate | date:'dd MMM') : '—' }}</td>
+                  <td><span class="badge" [class.ok]="t.status === 'done'">{{ t.status }}</span></td>
+                  <td class="row-actions"><button type="button" (click)="nextTaskStatus(t)">Advance</button></td>
+                </tr>
+              } @empty { <tr><td colspan="5" class="muted">No tasks.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Log time</h3>
+          <div class="grid">
+            <label class="field">Date <input type="date" [(ngModel)]="timesheetForm.date" /></label>
+            <label class="field">Hours <input type="number" step="0.25" [(ngModel)]="timesheetForm.hours" /></label>
+            <label class="field" style="grid-column: span 2">Notes <input [(ngModel)]="timesheetForm.notes" /></label>
+          </div>
+          <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="addTimesheet()">Save timesheet</button></div>
+        </div>
+      </div>
+    }
+
+    <div class="card">
+      <h3>Timesheets</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Project</th><th class="num">Hours</th><th>Notes</th><th></th></tr></thead>
+        <tbody>
+          @for (t of timesheets; track t.id) {
+            <tr>
+              <td>{{ t.date | date:'dd MMM yyyy' }}</td>
+              <td>{{ projects.find(p => p.id === t.projectId)?.name || '—' }}</td>
+              <td class="num">{{ t.hours }}</td><td>{{ t.notes }}</td>
+              <td class="row-actions"><button type="button" class="danger" (click)="removeTimesheet(t)">Delete</button></td>
+            </tr>
+          } @empty { <tr><td colspan="5" class="muted">No timesheets yet.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="page-head"><div><h2>Leave Balances</h2></div><div class="spacer"></div><a class="btn" routerLink="/hr">Back to HR</a></div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="card">
+    <h3>Add or open a balance</h3>
+    <form class="grid" (ngSubmit)="create()">
+      <label class="field">Employee
+        <select name="employee" [(ngModel)]="form.employeeId">
+          <option value="">Select employee</option>
+          @for (e of employees; track e.id) { <option [value]="e.id">{{ e.name }}</option> }
+        </select>
+      </label>
+      <label class="field">Leave type
+        <select name="leaveType" [(ngModel)]="form.leaveTypeId">
+          <option value="">Select type</option>
+          @for (t of leaveTypes; track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+        </select>
+      </label>
+      <label class="field">Year <input name="year" type="number" [(ngModel)]="form.year" /></label>
+      <label class="field">Opening <input name="opening" type="number" step="0.5" [(ngModel)]="form.openingBalance" /></label>
+      <label class="field">Accrued <input name="accrued" type="number" step="0.5" [(ngModel)]="form.accrued" /></label>
+      <label class="field">Carry forward <input name="carry" type="number" step="0.5" [(ngModel)]="form.carryForward" /></label>
+      <label class="field">Used <input name="used" type="number" step="0.5" [(ngModel)]="form.used" /></label>
+      <label class="field">Adjusted <input name="adjusted" type="number" step="0.5" [(ngModel)]="form.adjusted" /></label>
+      <div class="field"><span>&nbsp;</span><button class="primary" type="submit">Create balance</button></div>
+    </form>
+  </div>
+
+  <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="field">Year <input type="number" [(ngModel)]="year" /></label>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Employee</th><th>Leave type</th><th>Year</th><th class="num">Opening</th><th class="num">Accrued</th><th class="num">Carry fwd</th><th class="num">Adjusted</th><th class="num">Used</th><th class="num">Balance</th><th></th></tr></thead>
+    <tbody>
+      @for (b of rows; track b.id) {
+        <tr>
+          <td>{{ employeeName(b.employeeId) }}</td>
+          <td>{{ leaveTypeName(b.leaveTypeId) }}</td>
+          <td>{{ b.year }}</td>
+          <td class="num">{{ b.openingBalance }}</td>
+          <td class="num">{{ b.accrued }}</td>
+          <td class="num">{{ b.carryForward }}</td>
+          <td class="num">{{ b.adjusted }}</td>
+          <td class="num">{{ b.used }}</td>
+          <td class="num"><strong>{{ balance(b) }}</strong></td>
+          <td class="row-actions">
+            <button type="button" (click)="startEdit(b)">Edit</button>
+            <button type="button" class="danger" (click)="remove(b)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="10" class="muted">No leave balances for {{ year }}.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (editing) {
+  <div class="modal-backdrop" (click)="editing = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Edit leave balance</h3>
+      <p class="muted">{{ employeeName(editing.employeeId) }} — {{ leaveTypeName(editing.leaveTypeId) }} — {{ editing.year }}</p>
+      <div class="grid">
+        <label class="field">Opening <input type="number" step="0.5" [(ngModel)]="editing.openingBalance" /></label>
+        <label class="field">Accrued <input type="number" step="0.5" [(ngModel)]="editing.accrued" /></label>
+        <label class="field">Carry forward <input type="number" step="0.5" [(ngModel)]="editing.carryForward" /></label>
+        <label class="field">Used <input type="number" step="0.5" [(ngModel)]="editing.used" /></label>
+        <label class="field">Adjusted <input type="number" step="0.5" [(ngModel)]="editing.adjusted" /></label>
+      </div>
+      <p>New balance: <strong>{{ balance(editing) }}</strong></p>
+      <div class="row-actions">
+        <button class="primary" type="button" (click)="saveEdit()">Save</button>
+        <button type="button" (click)="editing = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

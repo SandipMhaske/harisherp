@@ -1,0 +1,87 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>All Received Payments</h2></div>
+    <span class="muted">{{ data?.totalCount ?? items.length }} receipt{{ (data?.totalCount ?? items.length) === 1 ? '' : 's' }}</span>
+  </div>
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Collected (page)" [value]="money(totalCollected)" hint="Receipts in this list" tone="ok" />
+    <app-kpi-card label="This month" [value]="money(thisMonthTotal)" [hint]="thisMonthCount + ' receipts'" />
+    <app-kpi-card label="Cash" [value]="money(cashTotal)" hint="Counter cash" />
+    <app-kpi-card label="Bank / UPI / cheque" [value]="money(digitalTotal)" hint="Non-cash" />
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="card">
+    <h3>Record a receipt</h3>
+    <div class="grid">
+      <label class="field">Date
+        <input type="date" formControlName="date" [attr.aria-invalid]="showError('date') ? 'true' : null" [attr.aria-describedby]="showError('date') ? 'date-error' : null" />
+        @if (showError('date')) { <small id="date-error" class="field-error">Date is required.</small> }
+      </label>
+      <label class="field" style="grid-column: span 2">Invoice
+        <select data-testid="receipt-invoice-select" formControlName="invoiceId" (change)="onInvoiceChange()">
+          <option value="">No invoice (advance)</option>
+          @for (b of bills; track b.id) {
+            <option [value]="b.id">{{ b.invoiceNumber }} · {{ b.clientName }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">Client name
+        <input formControlName="clientName" placeholder="Client name" [attr.aria-invalid]="showError('clientName') ? 'true' : null" [attr.aria-describedby]="showError('clientName') ? 'clientName-error' : null" />
+        @if (showError('clientName')) { <small id="clientName-error" class="field-error">Client name is required.</small> }
+      </label>
+      <label class="field">Amount
+        <input type="number" min="0.01" formControlName="amount" placeholder="Amount" [attr.aria-invalid]="showError('amount') ? 'true' : null" [attr.aria-describedby]="showError('amount') ? 'amount-error' : null" />
+        @if (showError('amount')) { <small id="amount-error" class="field-error">Enter an amount greater than 0.</small> }
+      </label>
+      <label class="field">Payment mode
+        <select formControlName="paymentMode">
+          <option value="cash">Cash</option>
+          <option value="bank">Bank</option>
+          <option value="upi">UPI</option>
+          <option value="cheque">Cheque</option>
+        </select>
+      </label>
+      <label class="field">Reference no
+        <input formControlName="referenceNo" placeholder="Cheque / UTR / UPI ref" />
+      </label>
+      <label class="field">Note
+        <input formControlName="note" placeholder="Optional note" />
+      </label>
+      <div class="field" style="justify-content:flex-end">
+        <label>&nbsp;</label>
+        <button type="submit" class="primary" [disabled]="saving">{{ saving ? 'Saving...' : 'Save receipt' }}</button>
+      </div>
+    </div>
+  </form>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="card">
+    <h3>Recent receipts</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Receipt</th><th>Date</th><th>Client</th><th>Mode</th><th>Reference</th><th>Against invoice</th><th class="num">Amount</th></tr>
+      </thead>
+      <tbody>
+        @for (r of items; track r.id) {
+          <tr>
+            <td data-label="Receipt"><strong>{{ r.receiptNo }}</strong></td>
+            <td data-label="Date">{{ r.date | date:'dd MMM yyyy' }}</td>
+            <td data-label="Client">{{ r.clientName }}</td>
+            <td data-label="Mode"><span class="badge info">{{ r.paymentMode }}</span></td>
+            <td data-label="Reference">{{ r.referenceNo || '—' }}</td>
+            <td data-label="Against invoice">
+              @if (r.invoiceId) { <a [href]="'/invoices/' + r.invoiceId">{{ r.againstInvoice || 'Invoice' }}</a> }
+              @else { <span class="muted">Advance</span> }
+            </td>
+            <td class="num" data-label="Amount"><strong>{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">No receipts yet. Record one above.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

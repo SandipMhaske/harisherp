@@ -1,0 +1,140 @@
+<div class="page" style="max-width:1100px">
+  <div class="page-head">
+    <div>
+      <h2>{{ invoiceType === 'credit-note' ? 'New Credit Note' : 'New Invoice' }}</h2>
+      @if (numberPreview) { <p class="muted" style="margin:4px 0 0">Number: {{ numberPreview }}</p> }
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" type="button" (click)="back()">Cancel</button>
+  </div>
+
+  <div class="card">
+    <h3>Document details</h3>
+    <div class="list-toolbar">
+      <div class="list-filters" style="align-items:flex-end;flex-wrap:wrap">
+        <label class="field">Document type
+          <select [(ngModel)]="invoiceType" (change)="onInvoiceTypeChange()">
+            <option value="tax-invoice">Tax Invoice</option>
+            <option value="proforma">Proforma / Estimate</option>
+            <option value="bill-of-supply">Bill of Supply (No GST)</option>
+            <option value="composition">Composition (Bill of Supply)</option>
+            <option value="credit-note">Credit Note</option>
+            <option value="delivery-challan">Delivery Challan</option>
+          </select>
+        </label>
+        <label class="field" style="min-width:260px">Client name
+          <div style="display:flex;gap:8px;align-items:center">
+            <input [(ngModel)]="clientName" (ngModelChange)="clientName = $event; clearFieldError('clientName')" placeholder="Client name" list="invoice-client-names" style="flex:1" [attr.aria-invalid]="errors['clientName'] ? 'true' : null" [attr.aria-describedby]="errors['clientName'] ? 'clientName-error' : null" />
+            <button class="btn" type="button" (click)="startNewClient()">{{ showNewClient ? 'Close' : 'New client' }}</button>
+          </div>
+          <datalist id="invoice-client-names">
+            @for (c of clients; track c.id) { <option [value]="c.name"></option> }
+          </datalist>
+          @if (errors['clientName']) { <small id="clientName-error" class="field-error">{{ errors['clientName'] }}</small> }
+        </label>
+        @if (invoiceType === 'credit-note') {
+          <label class="field" style="min-width:220px">Original invoice reference
+            <input [(ngModel)]="originalInvoiceRef" (ngModelChange)="originalInvoiceRef = $event; clearFieldError('originalInvoiceRef')" placeholder="Original invoice reference" [attr.aria-invalid]="errors['originalInvoiceRef'] ? 'true' : null" [attr.aria-describedby]="errors['originalInvoiceRef'] ? 'originalInvoiceRef-error' : null" />
+            @if (errors['originalInvoiceRef']) { <small id="originalInvoiceRef-error" class="field-error">{{ errors['originalInvoiceRef'] }}</small> }
+          </label>
+        }
+        <label class="field">Client state
+          <select [(ngModel)]="clientState">
+            @for (s of states; track s.code) { <option [value]="s.name">{{ s.code }} - {{ s.name }}</option> }
+            @if (!states.length) { <option [value]="clientState">{{ clientState }}</option> }
+          </select>
+        </label>
+        <label class="field">Business state
+          <select [(ngModel)]="profileState">
+            @for (s of states; track s.code) { <option [value]="s.name">{{ s.code }} - {{ s.name }}</option> }
+            @if (!states.length) { <option [value]="profileState">{{ profileState }}</option> }
+          </select>
+        </label>
+        <label class="field" style="flex-direction:row;align-items:center;gap:8px;padding-bottom:8px">
+          <input type="checkbox" [(ngModel)]="taxInclusive" /> Rates are tax-inclusive
+        </label>
+        @if (credit?.available > 0) { <span class="badge ok">Available credit {{ money(credit.available) }}</span> }
+      </div>
+      @if (showNewClient) {
+        <div style="margin-top:12px;padding:12px;border:1px solid #e5e7eb;border-radius:8px">
+          <p class="muted" style="margin:0 0 8px">Add a new client (saved and selected for this invoice).</p>
+          <div class="list-filters" style="align-items:flex-end;flex-wrap:wrap">
+            <label class="field">Name <input [(ngModel)]="newClient.name" (ngModelChange)="newClient.name = $event; clearFieldError('newClient.name')" placeholder="Client name" [attr.aria-invalid]="errors['newClient.name'] ? 'true' : null" [attr.aria-describedby]="errors['newClient.name'] ? 'newClient-name-error' : null" />
+              @if (errors['newClient.name']) { <small id="newClient-name-error" class="field-error">{{ errors['newClient.name'] }}</small> }
+            </label>
+            <label class="field">Phone <input [(ngModel)]="newClient.phone" placeholder="Phone" /></label>
+            <label class="field">GSTIN <input [(ngModel)]="newClient.gstin" placeholder="GSTIN" /></label>
+            <label class="field">State
+              <select [(ngModel)]="newClient.state">
+                <option value="">Select state</option>
+                @for (s of states; track s.code) { <option [value]="s.name">{{ s.code }} - {{ s.name }}</option> }
+                @if (!states.length) { <option [value]="newClient.state">{{ newClient.state || 'State' }}</option> }
+              </select>
+            </label>
+            <label class="field">City <input [(ngModel)]="newClient.city" placeholder="City" /></label>
+            <button class="btn primary" type="button" (click)="saveNewClient()" [disabled]="savingClient">{{ savingClient ? 'Saving...' : 'Save client' }}</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="page-head"><h3 style="margin:0">Items</h3><div class="spacer"></div><button class="btn" type="button" (click)="addItem()">Add item</button></div>
+    <div class="table-scroll" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Rate</th>@if (showGST) { <th class="num">Tax %</th> }<th></th></tr></thead>
+        <tbody>
+          @for (it of items; track $index; let i = $index) {
+            <tr>
+              <td data-label="Product">
+                <select aria-label="Product" data-testid="product-select" [(ngModel)]="it.productId" (change)="onProductChange(i)">
+                  <option value="">Select product</option>
+                  @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+                </select>
+                    </td>
+              <td class="num" data-label="Qty"><input aria-label="Quantity" type="number" min="1" [(ngModel)]="it.quantity" (ngModelChange)="clearFieldError('item-' + i + '-quantity')" style="width:90px" [attr.aria-invalid]="errors['item-' + i + '-quantity'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + i + '-quantity'] ? 'item-' + i + '-quantity-error' : null" />@if (errors['item-' + i + '-quantity']) { <small [id]="'item-' + i + '-quantity-error'" class="field-error">{{ errors['item-' + i + '-quantity'] }}</small> }</td>
+              <td class="num" data-label="Rate"><input aria-label="Rate" type="number" min="0" [(ngModel)]="it.rate" (ngModelChange)="clearFieldError('item-' + i + '-rate')" style="width:110px" [attr.aria-invalid]="errors['item-' + i + '-rate'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + i + '-rate'] ? 'item-' + i + '-rate-error' : null" />@if (errors['item-' + i + '-rate']) { <small [id]="'item-' + i + '-rate-error'" class="field-error">{{ errors['item-' + i + '-rate'] }}</small> }</td>
+              @if (showGST) { <td class="num" data-label="Tax %"><input aria-label="Tax percent" type="number" min="0" [(ngModel)]="it.taxPercent" (ngModelChange)="clearFieldError('item-' + i + '-taxPercent')" style="width:90px" [attr.aria-invalid]="errors['item-' + i + '-taxPercent'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + i + '-taxPercent'] ? 'item-' + i + '-taxPercent-error' : null" />@if (errors['item-' + i + '-taxPercent']) { <small [id]="'item-' + i + '-taxPercent-error'" class="field-error">{{ errors['item-' + i + '-taxPercent'] }}</small> }</td> }
+              <td class="row-actions" data-label="Actions"><button type="button" class="danger" (click)="removeItem(i)" [disabled]="items.length === 1">Remove</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="list-toolbar" style="margin-top:12px">
+      <div class="list-filters">
+        <button class="btn primary" type="button" (click)="submit()" [disabled]="saving">{{ saving ? 'Saving...' : (invoiceType === 'credit-note' ? 'Create credit note' : 'Create invoice') }}</button>
+        <span class="muted">Ctrl+S to save</span>
+      </div>
+    </div>
+    @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  </div>
+
+  @if (result) {
+    <div class="card">
+      <h3>Result</h3>
+      <p><strong>{{ result.invoiceNumber }}</strong> &mdash; Total: {{ money(result.total) }}</p>
+      @if (showGST) {
+        <p>CGST: {{ money(result.cgst) }} &nbsp; SGST: {{ money(result.sgst) }} &nbsp; IGST: {{ money(result.igst) }}</p>
+      }
+      <button class="btn primary" type="button" (click)="openPrint()">Print</button>
+    </div>
+  }
+
+  @if (credit) {
+    <div class="card">
+      <h3>Available credit</h3>
+      <p>Client has {{ money(credit.available) }} credit from prior overpayments ({{ creditSourceNumbers }}).</p>
+      <div class="list-toolbar">
+        <div class="list-filters">
+          <label class="field">Apply amount <input type="number" [(ngModel)]="creditAmount" style="width:120px" /></label>
+          <button type="button" class="btn primary" (click)="applyCredit()">Apply credit</button>
+          <button type="button" class="btn" (click)="creditAmount = credit.available">Apply full</button>
+          <button type="button" class="btn" (click)="skipCredit()">Skip</button>
+        </div>
+      </div>
+    </div>
+  }
+  @if (creditMessage) { <p class="message ok" role="status">{{ creditMessage }}</p> }
+</div>

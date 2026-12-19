@@ -1,0 +1,165 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Human Resources</h2></div>
+    <div class="spacer"></div>
+    <div class="subnav" style="margin:0">
+      <a class="btn" routerLink="/hr/advances">Advances</a>
+      <a class="btn" routerLink="/hr/attendance-locks">Attendance locks</a>
+      <a class="btn" routerLink="/hr/leave-balances">Leave balances</a>
+    </div>
+  </div>
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Active employees" [value]="activeEmployees" [hint]="employees.length + ' total on record'" />
+    <app-kpi-card label="Present today" [value]="presentToday" hint="Marked P" tone="ok" />
+    <app-kpi-card label="Absent today" [value]="absentToday" hint="Marked A" [tone]="absentToday ? 'warn' : 'default'" />
+    <app-kpi-card label="Leave pending" [value]="pendingLeave" hint="Awaiting approval" [tone]="pendingLeave ? 'warn' : 'default'" />
+    <app-kpi-card label="Departments" [value]="departments.length" hint="Configured" />
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab === 'employees'" (click)="setTab('employees')">Employees</button>
+    <button type="button" [class.active]="tab === 'attendance'" (click)="setTab('attendance')">Attendance</button>
+    <button type="button" [class.active]="tab === 'leave'" (click)="setTab('leave')">Leave requests</button>
+  </div>
+
+  @if (tab === 'employees') {
+    <div class="card">
+      <h3>Add employee</h3>
+      <form class="grid" (ngSubmit)="addEmployee()">
+        <label class="field">Name <input name="name" [(ngModel)]="empForm.name" required /></label>
+        <label class="field">Phone <input name="phone" [(ngModel)]="empForm.phone" /></label>
+        <label class="field">Role <input name="role" [(ngModel)]="empForm.role" placeholder="Sales, Accounts, ..." /></label>
+        <label class="field">Monthly salary <input name="salary" type="number" min="0" [(ngModel)]="empForm.monthlySalary" /></label>
+        <label class="field">Joining date <input name="doj" type="date" [(ngModel)]="empForm.doj" /></label>
+        <label class="field">Department
+          <select name="department" [(ngModel)]="empForm.departmentId">
+            <option value="">?</option>
+            @for (d of departments; track d.id) { <option [value]="d.id">{{ d.name }}</option> }
+          </select>
+        </label>
+        <label class="field">Designation
+          <select name="designation" [(ngModel)]="empForm.designationId">
+            <option value="">?</option>
+            @for (d of designations; track d.id) { <option [value]="d.id">{{ d.name }}</option> }
+          </select>
+        </label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" name="active" [(ngModel)]="empForm.active" /> Active</span></label>
+        <div class="field"><span>&nbsp;</span><button class="primary" type="submit">Add employee</button></div>
+      </form>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Role</th><th>Department</th><th>Designation</th><th class="num">Salary</th><th>Joined</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (e of employees; track e.id) {
+          <tr>
+            <td><strong><a [routerLink]="['/hr/employees', e.id]">{{ e.name }}</a></strong></td>
+            <td>{{ e.role || '?' }}</td>
+            <td>{{ departmentName(e.departmentId) }}</td>
+            <td>{{ designationName(e.designationId) }}</td>
+            <td class="num">{{ e.monthlySalary | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td>{{ e.doj | date:'dd MMM yyyy' }}</td>
+            <td><span class="badge" [class.ok]="e.active !== false" [class.bad]="e.active === false">{{ e.active !== false ? 'Active' : 'Inactive' }}</span></td>
+            <td><button type="button" class="danger" (click)="removeEmployee(e)">Delete</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="muted">No employees yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (tab === 'attendance') {
+    <div class="card">
+      <h3>Mark attendance</h3>
+      <div class="list-toolbar">
+        <div class="list-filters">
+          <label class="field">Date <input type="date" [(ngModel)]="attDate" (change)="loadAttendance()" /></label>
+          <label class="field">Employee
+            <select [(ngModel)]="attEmployee">
+              <option value="">Select employee</option>
+              @for (e of employees; track e.id) { <option [value]="e.id">{{ e.name }}</option> }
+            </select>
+          </label>
+          <label class="field">Status
+            <select [(ngModel)]="attStatus">
+              <option value="P">Present</option>
+              <option value="A">Absent</option>
+              <option value="L">Leave</option>
+            </select>
+          </label>
+          <button class="btn primary" type="button" (click)="markAttendance()" [disabled]="!attEmployee">Save attendance</button>
+        </div>
+      </div>
+      <p class="muted">Showing {{ attDate | date:'dd MMM yyyy' }}. Marking the same employee and date updates the existing record.</p>
+    </div>
+
+    <table>
+      <thead><tr><th>Employee</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        @for (a of attendanceRows; track a.id) {
+          <tr>
+            <td>{{ employeeName(a.employeeId) }}</td>
+            <td>{{ a.date | date:'dd MMM yyyy' }}</td>
+            <td><span class="badge" [class.ok]="a.status === 'P'" [class.bad]="a.status === 'A'" [class.warn]="a.status === 'L'">{{ a.status === 'P' ? 'Present' : a.status === 'A' ? 'Absent' : 'Leave' }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">No attendance marked for this date.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (tab === 'leave') {
+    <div class="card">
+      <h3>New leave request</h3>
+      <form class="grid" (ngSubmit)="addLeave()">
+        <label class="field">Employee
+          <select name="leaveEmployee" [(ngModel)]="leaveForm.employeeId">
+            <option value="">Select employee</option>
+            @for (e of employees; track e.id) { <option [value]="e.id">{{ e.name }}</option> }
+          </select>
+        </label>
+        <label class="field">Leave type
+          <select name="leaveType" [(ngModel)]="leaveForm.leaveTypeId">
+            <option value="">Select type</option>
+            @for (t of leaveTypes; track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+          </select>
+        </label>
+        <label class="field">From <input name="from" type="date" [(ngModel)]="leaveForm.fromDate" /></label>
+        <label class="field">To <input name="to" type="date" [(ngModel)]="leaveForm.toDate" /></label>
+        <label class="field" style="grid-column: span 2">Reason <input name="reason" [(ngModel)]="leaveForm.reason" /></label>
+        <div class="field"><span>&nbsp;</span><button class="primary" type="submit">Create request</button></div>
+      </form>
+    </div>
+
+    <table>
+      <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (l of leaveRequests; track l.id) {
+          <tr>
+            <td>{{ employeeName(l.employeeId) }}</td>
+            <td>{{ leaveTypeName(l.leaveTypeId) }}</td>
+            <td>{{ l.fromDate | date:'dd MMM' }}</td>
+            <td>{{ l.toDate | date:'dd MMM' }}</td>
+            <td>{{ l.reason || '?' }}</td>
+            <td><span class="badge" [class.ok]="l.status === 'approved'" [class.bad]="l.status === 'rejected'" [class.warn]="l.status === 'pending'">{{ l.status }}</span></td>
+            <td class="row-actions">
+              <button type="button" (click)="setLeaveStatus(l, 'approved')">Approve</button>
+              <button type="button" (click)="setLeaveStatus(l, 'rejected')">Reject</button>
+              <button type="button" class="danger" (click)="removeLeave(l)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">No leave requests yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

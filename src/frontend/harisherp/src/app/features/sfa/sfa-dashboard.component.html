@@ -1,0 +1,93 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>SFA dashboard</h2></div>
+    <div class="spacer"></div>
+    <button type="button" class="btn" (click)="load()">Refresh</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Active salespeople" [value]="team.length" hint="Active assignments" />
+    <app-kpi-card label="Visits today" [value]="visitsToday" hint="Planned today" />
+    <app-kpi-card label="Visits completed" [value]="visitsCompleted" hint="Checked out today" />
+    <app-kpi-card label="Month sales" [value]="monthSalesLabel" hint="Team orders this month" />
+    <app-kpi-card label="Collections" [value]="monthCollectionsLabel" hint="Received this month" />
+    <app-kpi-card label="Outstanding" [value]="outstandingLabel" hint="Assigned customers" tone="warn" />
+  </div>
+
+  <div class="card">
+    <h3>Salesperson performance</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Salesperson</th><th class="num">Customers</th><th class="num">Visits today</th><th class="num">Completed</th><th class="num">Month sales</th><th class="num">Collections</th><th class="num">Outstanding</th></tr>
+      </thead>
+      <tbody>
+        @for (r of team; track r.assignmentId) {
+          <tr>
+            <td data-label="Salesperson"><strong>{{ r.employeeName || '—' }}</strong></td>
+            <td class="num" data-label="Customers">{{ r.assignedCustomers }}</td>
+            <td class="num" data-label="Visits today">{{ r.visitsToday }}</td>
+            <td class="num" data-label="Completed">{{ r.visitsCompletedToday }}</td>
+            <td class="num" data-label="Month sales">{{ money(r.monthSales) }}</td>
+            <td class="num" data-label="Collections">{{ money(r.monthCollections) }}</td>
+            <td class="num" data-label="Outstanding">{{ money(r.outstanding) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">No active salesperson assignments.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Pending lead approvals</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Business</th><th>Contact</th><th>Phone</th><th>GSTIN</th><th>City</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (l of leads; track l.id) {
+          <tr>
+            <td data-label="Business"><strong>{{ l.businessName }}</strong></td>
+            <td data-label="Contact">{{ l.contactName || '—' }}</td>
+            <td data-label="Phone">{{ l.phone || '—' }}</td>
+            <td data-label="GSTIN">{{ l.gstin || '—' }}</td>
+            <td data-label="City">{{ l.city || '—' }}</td>
+            <td class="row-actions" data-label="Actions">
+              <button type="button" class="primary" (click)="approve(l)">Approve</button>
+              <button type="button" class="danger" (click)="reject(l)">Reject</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="muted">No leads waiting for approval.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Devices &amp; sync</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Device</th><th>Device ID</th><th>Last sync</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (d of devices; track d.id) {
+          <tr>
+            <td data-label="Device"><strong>{{ d.deviceName || 'Unnamed device' }}</strong></td>
+            <td data-label="Device ID">{{ d.deviceId }}</td>
+            <td data-label="Last sync">{{ (d.lastSyncAt | date:'dd MMM yyyy HH:mm') || 'Never' }}</td>
+            <td data-label="Status"><span class="badge" [class.bad]="d.revoked" [class.ok]="!d.revoked">{{ d.revoked ? 'revoked' : 'active' }}</span></td>
+            <td class="row-actions" data-label="Actions">
+              @if (!d.revoked) { <button type="button" class="danger" (click)="revoke(d)">Revoke</button> }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No registered devices.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

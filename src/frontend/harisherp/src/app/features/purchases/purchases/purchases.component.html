@@ -1,0 +1,132 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>All Bills</h2></div>
+    <span class="muted">{{ data?.totalCount ?? 0 }} total</span>
+    <div class="spacer"></div>
+    <button class="btn primary" type="button" (click)="showCreate = !showCreate">{{ showCreate ? 'Close' : '+ New' }}</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  @if (loading) { <p class="muted">Loading purchases...</p> }
+
+  @if (showCreate) {
+    <div class="card">
+      <h3>Record supplier purchase</h3>
+      <div class="grid">
+        <label class="field">Date <input type="date" [(ngModel)]="purchase.date" /></label>
+        <label class="field">Supplier <input [(ngModel)]="purchase.supplierName" (ngModelChange)="purchase.supplierName = $event; clearFieldError('supplierName')" [attr.aria-invalid]="errors['supplierName'] ? 'true' : null" [attr.aria-describedby]="errors['supplierName'] ? 'supplierName-error' : null" />
+          @if (errors['supplierName']) { <small id="supplierName-error" class="field-error">{{ errors['supplierName'] }}</small> }
+        </label>
+        <label class="field">Supplier GSTIN <input [(ngModel)]="purchase.supplierGstin" /></label>
+        <label class="field">Supplier invoice # <input [(ngModel)]="purchase.invoiceNumber" /></label>
+        <label class="field" style="grid-column: span 2">Supplier address <input [(ngModel)]="purchase.supplierAddress" /></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="purchase.interstate" /> Interstate</span></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="purchase.pricesIncludeTax" /> Prices include tax</span></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="purchase.applyRoundOff" /> Round off total</span></label>
+        <label class="field" style="grid-column: span 2">Note <input [(ngModel)]="purchase.note" /></label>
+      </div>
+
+      <table style="margin-top:12px">
+        <thead><tr><th>Item</th><th>HSN</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax %</th><th class="num">Cess %</th><th class="num">Line</th><th></th></tr></thead>
+        <tbody>
+          @for (i of purchase.items; track $index; let idx = $index) {
+            <tr>
+              <td><input [(ngModel)]="i.name" [name]="'pname' + idx" (ngModelChange)="i.name = $event; clearFieldError('item-' + idx + '-name')" [attr.aria-invalid]="errors['item-' + idx + '-name'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-name'] ? 'item-' + idx + '-name-error' : null" />@if (errors['item-' + idx + '-name']) { <small [id]="'item-' + idx + '-name-error'" class="field-error">{{ errors['item-' + idx + '-name'] }}</small> }</td>
+              <td><input [(ngModel)]="i.hsn" [name]="'phsn' + idx" /></td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="i.quantity" [name]="'pqty' + idx" (ngModelChange)="clearFieldError('item-' + idx + '-quantity')" [attr.aria-invalid]="errors['item-' + idx + '-quantity'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-quantity'] ? 'item-' + idx + '-quantity-error' : null" />@if (errors['item-' + idx + '-quantity']) { <small [id]="'item-' + idx + '-quantity-error'" class="field-error">{{ errors['item-' + idx + '-quantity'] }}</small> }</td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="i.rate" [name]="'prate' + idx" (ngModelChange)="clearFieldError('item-' + idx + '-rate')" [attr.aria-invalid]="errors['item-' + idx + '-rate'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-rate'] ? 'item-' + idx + '-rate-error' : null" />@if (errors['item-' + idx + '-rate']) { <small [id]="'item-' + idx + '-rate-error'" class="field-error">{{ errors['item-' + idx + '-rate'] }}</small> }</td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="i.taxPercent" [name]="'ptax' + idx" (ngModelChange)="clearFieldError('item-' + idx + '-taxPercent')" [attr.aria-invalid]="errors['item-' + idx + '-taxPercent'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-taxPercent'] ? 'item-' + idx + '-taxPercent-error' : null" />@if (errors['item-' + idx + '-taxPercent']) { <small [id]="'item-' + idx + '-taxPercent-error'" class="field-error">{{ errors['item-' + idx + '-taxPercent'] }}</small> }</td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="i.cessPercent" [name]="'pcess' + idx" (ngModelChange)="clearFieldError('item-' + idx + '-cessPercent')" [attr.aria-invalid]="errors['item-' + idx + '-cessPercent'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-cessPercent'] ? 'item-' + idx + '-cessPercent-error' : null" />@if (errors['item-' + idx + '-cessPercent']) { <small [id]="'item-' + idx + '-cessPercent-error'" class="field-error">{{ errors['item-' + idx + '-cessPercent'] }}</small> }</td>
+              <td class="num">{{ (i.quantity * i.rate * (1 + i.taxPercent / 100)) | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td><button type="button" class="danger" (click)="removeItem(idx)">Remove</button></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6"><button type="button" (click)="addItem()">Add item</button></td>
+            <td class="num"><strong>{{ createTotal() | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="row-actions" style="margin-top:12px">
+        <button class="primary" type="button" [disabled]="saving" (click)="create()">{{ saving ? 'Saving...' : 'Save purchase' }}</button>
+        <button type="button" (click)="showCreate = false">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Supplier</th><th>Invoice #</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      @for (p of rows; track p.id) {
+        <tr>
+          <td data-label="Date">{{ p.date | date:'dd MMM yyyy' }}</td>
+          <td data-label="Supplier"><strong>{{ p.supplierName }}</strong>@if (p.supplierGstin) { <div class="muted">{{ p.supplierGstin }}</div> }</td>
+          <td data-label="Invoice #">{{ p.invoiceNumber || '—' }}</td>
+          <td class="num" data-label="Total">{{ p.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="num" data-label="Paid">{{ p.paidAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="num" data-label="Balance">{{ paymentBalance(p) | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td data-label="Status"><span class="badge" [class.ok]="p.paymentStatus === 'paid'" [class.warn]="p.paymentStatus === 'partial'" [class.bad]="p.paymentStatus !== 'paid' && p.paymentStatus !== 'partial'">{{ p.paymentStatus || 'unpaid' }}</span></td>
+          <td class="row-actions" data-label="Actions">
+            <button type="button" (click)="toggle(p.id)">{{ expandedId === p.id ? 'Hide' : 'Items' }}</button>
+            <button type="button" [disabled]="paymentBalance(p) <= 0" (click)="select(p.id)">Record payment</button>
+          </td>
+        </tr>
+        @if (expandedId === p.id) {
+          <tr>
+            <td colspan="8">
+              <table>
+                <thead><tr><th>Item</th><th>HSN</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax %</th></tr></thead>
+                <tbody>
+                  @for (i of p.items; track i.id) {
+                    <tr>
+                      <td>{{ i.name }}</td>
+                      <td>{{ i.hsn || '—' }}</td>
+                      <td class="num">{{ i.quantity }}</td>
+                      <td class="num">{{ i.rate | currency:'INR':'symbol':'1.2-2' }}</td>
+                      <td class="num">{{ i.taxPercent }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="muted">No items.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="8" class="muted">{{ loading ? 'Loading purchases...' : 'No purchases yet.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+
+  @if (selectedId) {
+    <div class="modal-backdrop" (click)="cancel()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h3>Record supplier payment</h3>
+        <div class="grid">
+          <label class="field">Amount <input name="amount" type="number" step="0.01" [(ngModel)]="amount" (ngModelChange)="clearFieldError('amount')" [attr.aria-invalid]="errors['amount'] ? 'true' : null" [attr.aria-describedby]="errors['amount'] ? 'payment-amount-error' : null" />
+            @if (errors['amount']) { <small id="payment-amount-error" class="field-error">{{ errors['amount'] }}</small> }
+          </label>
+          <label class="field">Mode
+            <select name="mode" [(ngModel)]="mode">
+              <option value="cash">Cash</option>
+              <option value="bank transfer">Bank transfer</option>
+              <option value="upi">UPI</option>
+              <option value="cheque">Cheque</option>
+            </select>
+          </label>
+          <label class="field">Date <input name="date" type="date" [(ngModel)]="date" /></label>
+        </div>
+        <div class="row-actions" style="margin-top:14px">
+          <button class="primary" type="button" [disabled]="saving" (click)="save()">{{ saving ? 'Saving...' : 'Save payment' }}</button>
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,122 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Delivery Dispatch Board</h2></div>
+    <div class="spacer"></div>
+    <a class="btn" routerLink="/deliveries">All deliveries</a>
+    <button class="btn primary" type="button" (click)="load()">Refresh</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Total deliveries" [value]="summary?.total ?? rows.length" hint="All time" />
+    <app-kpi-card label="Unassigned" [value]="unassignedCount" hint="Awaiting a driver" [tone]="unassignedCount ? 'warn' : 'default'" />
+    <app-kpi-card label="In transit" [value]="summary?.inTransit ?? 0" hint="On the road" />
+    <app-kpi-card label="Delivered" [value]="summary?.delivered ?? 0" hint="Completed" tone="ok" />
+    <app-kpi-card label="Failed / returned" [value]="summary?.failed ?? 0" hint="Needs follow-up" [tone]="summary?.failed ? 'bad' : 'default'" />
+    <app-kpi-card label="COD pending" [value]="codPendingLabel" hint="Open cash to settle" />
+  </div>
+
+  <div class="dispatch-grid">
+    <section class="card" style="margin-bottom:0">
+      <div class="page-head" style="margin-bottom:10px">
+        <h3 style="margin:0">Delivery queue</h3>
+        <span class="muted spacer">{{ filtered.length }} shown</span>
+      </div>
+
+      <div class="chips">
+        @for (f of filters; track f.key) {
+          <button type="button" [class.active]="filter === f.key" (click)="filter = f.key">{{ f.label }}</button>
+        }
+      </div>
+
+      <div class="list-toolbar">
+        <div class="list-filters">
+          <label class="search-field">
+            <span class="search-icon" aria-hidden="true">&#9906;</span>
+            <input type="search" [(ngModel)]="search" placeholder="Search deliveries" aria-label="Search deliveries" />
+          </label>
+        </div>
+      </div>
+
+      <table class="data-table queue">
+        <thead>
+          <tr><th>Invoice</th><th>Client</th><th>Status</th><th>Driver</th><th class="num">Amount</th><th class="num">COD</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (d of filtered; track d.id) {
+            <tr [class.selected]="selected?.id === d.id" (click)="select(d)">
+              <td data-label="Invoice"><strong>{{ d.invoiceNumber || '-' }}</strong>@if (d.purpose && d.purpose !== 'delivery') { <div class="muted">{{ d.purpose }}</div> }</td>
+              <td data-label="Client">{{ d.clientName || '-' }}</td>
+              <td data-label="Status"><span class="badge" [class.ok]="statusClass(d.status) === 'ok'" [class.warn]="statusClass(d.status) === 'warn'" [class.bad]="statusClass(d.status) === 'bad'" [class.info]="statusClass(d.status) === 'info'">{{ d.status }}</span></td>
+              <td data-label="Driver">{{ d.deliveryPersonName || 'Unassigned' }}</td>
+              <td class="num" data-label="Amount">{{ d.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td class="num" data-label="COD">{{ d.collectedAmount ? (d.collectedAmount | currency:'INR':'symbol':'1.2-2') : '-' }}</td>
+              <td class="row-actions" data-label="Actions">
+                <button type="button" [disabled]="statusClass(d.status) === 'ok' || statusClass(d.status) === 'bad'" (click)="$event.stopPropagation(); select(d)">Assign</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="muted">No deliveries match this view.</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h3>Drivers</h3>
+        <p class="muted" style="margin-top:0">Active drivers only. Vehicle capacity is not enforced yet.</p>
+        @for (dr of drivers; track dr.id) {
+          <button type="button" class="driver" [class.active]="driverId === dr.id" (click)="driverId = dr.id">
+            <span>
+              <strong>{{ dr.name }}</strong>
+              <small>{{ dr.vehicleNo || 'No vehicle' }}</small>
+            </span>
+            <span class="badge">{{ assignedCount(dr.id) }} active</span>
+          </button>
+        } @empty {
+          <p class="muted">No active drivers. Add them under Admin - Delivery persons.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h3>Assignment</h3>
+        @if (selected) {
+          <p style="margin:0 0 4px"><strong>{{ selected.invoiceNumber || 'Delivery' }}</strong></p>
+          <p class="muted" style="margin:0 0 10px">{{ selected.clientName }} - {{ selected.totalAmount | currency:'INR':'symbol':'1.2-2' }}</p>
+          <p class="muted" style="margin:0 0 10px">Driver: {{ selectedDriver?.name || 'none selected' }}</p>
+          <button type="button" class="primary" [disabled]="!selectedDriver || saving" (click)="assign()">
+            {{ saving ? 'Assigning...' : (selected.deliveryPersonId ? 'Reassign delivery' : 'Assign delivery') }}
+          </button>
+        } @else {
+          <p class="muted">Select a delivery from the queue to assign a driver.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h3>Live tracking (free)</h3>
+        <p class="muted" style="margin:0 0 8px">Uses device GPS + OpenStreetMap (no API key). Driver must tap "Start live tracking" in delivery app (works while app is open; true background needs a mobile wrapper).</p>
+        @if (selected?.deliveryLat && selected?.deliveryLng) {
+          <p style="margin:0 0 6px"><strong>{{ selected.deliveryPersonName || 'Driver' }}</strong></p>
+          <a class="btn" [href]="'https://www.openstreetmap.org/?mlat=' + selected.deliveryLat + '&mlon=' + selected.deliveryLng + '#map=17/' + selected.deliveryLat + '/' + selected.deliveryLng" target="_blank" rel="noopener">Open map (OpenStreetMap)</a>
+          <p class="muted" style="margin:8px 0 0">{{ selected.deliveryLat }}, {{ selected.deliveryLng }}</p>
+        } @else {
+          <p class="muted" style="margin:0">No GPS location yet for the selected delivery.</p>
+        }
+        @if (activeLocations.length) {
+          <div style="margin-top:10px">
+            <p class="muted" style="margin:0 0 6px">Active driver locations:</p>
+            @for (p of activeLocations; track p.id) {
+              <div style="margin-bottom:6px">
+                <a [href]="'https://www.openstreetmap.org/?mlat=' + p.lat + '&mlon=' + p.lng + '#map=17/' + p.lat + '/' + p.lng" target="_blank" rel="noopener">{{ p.deliveryPersonName || p.invoiceNumber || 'Delivery' }}</a>
+                <span class="muted"> - {{ p.status }}</span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </aside>
+  </div>
+</div>

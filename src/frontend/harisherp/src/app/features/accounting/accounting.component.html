@@ -1,0 +1,347 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Accounting</h2></div>
+    <span class="muted">{{ totalCount }} journal entries</span>
+    <div class="spacer"></div>
+    <button class="btn" type="button" [disabled]="busy" (click)="showOpening = true">Opening balance</button>
+    <button class="btn" type="button" [disabled]="busy" (click)="showInvoicePayment = true">Invoice payment</button>
+    <button class="btn" type="button" [disabled]="busy" (click)="yearEndClose()">Year-end close</button>
+    <button class="btn primary" type="button" (click)="openCreate()">+ New journal entry</button>
+  </div>
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Income" [value]="incomeLabel" hint="Posted to the ledger" />
+    <app-kpi-card label="Expenses" [value]="expensesLabel" hint="Posted to the ledger" />
+    <app-kpi-card label="Net profit" [value]="profitLabel" hint="Income minus expenses" [tone]="profitPositive ? 'ok' : 'bad'" />
+    <app-kpi-card label="Cash &amp; bank" [value]="cashLabel" hint="Cash in hand + bank" />
+    <app-kpi-card label="Receivables" [value]="receivablesLabel" hint="Sundry debtors" />
+    <app-kpi-card label="Payables" [value]="payablesLabel" hint="Sundry creditors" />
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab === 'entries'" (click)="setTab('entries')">Journal</button>
+    <button type="button" [class.active]="tab === 'trial'" (click)="setTab('trial')">Trial balance</button>
+    <button type="button" [class.active]="tab === 'pl'" (click)="setTab('pl')">Profit &amp; loss</button>
+    <button type="button" [class.active]="tab === 'bs'" (click)="setTab('bs')">Balance sheet</button>
+    <button type="button" [class.active]="tab === 'ledger'" (click)="setTab('ledger')">Ledger</button>
+  </div>
+
+  @if (tab === 'entries') {
+    <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">Reference type
+          <select [(ngModel)]="entryFilter.refType" (change)="page = 1; loadEntries()">
+            @for (t of refTypes; track t) { <option [value]="t">{{ t || 'All' }}</option> }
+          </select>
+        </label>
+        <label class="field">From <input type="date" [(ngModel)]="entryFilter.from" (change)="page = 1; loadEntries()" /></label>
+        <label class="field">To <input type="date" [(ngModel)]="entryFilter.to" (change)="page = 1; loadEntries()" /></label>
+        <button type="button" class="btn" (click)="entryFilter = { refType: '', from: '', to: '' }; page = 1; loadEntries()">Clear</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Ref</th><th>Type</th><th>Narration</th><th class="num">Debit</th><th class="num">Credit</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (e of entries; track e.id) {
+          <tr>
+            <td>{{ e.date | date:'dd MMM yyyy' }}</td>
+            <td><strong>{{ e.ref || '—' }}</strong>@if (e.legacyId) { <div class="muted">{{ e.legacyId }}</div> }</td>
+            <td><span class="badge" [class.ok]="refClass(e.refType) === 'ok'" [class.warn]="refClass(e.refType) === 'warn'" [class.bad]="refClass(e.refType) === 'bad'" [class.info]="refClass(e.refType) === 'info'">{{ e.refType || 'manual' }}</span></td>
+            <td>{{ e.narration || '—' }}</td>
+            <td class="num">{{ e.totalDebit | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ e.totalCredit | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="row-actions">
+              <button type="button" (click)="toggle(e)">{{ expanded?.id === e.id ? 'Hide' : 'Lines' }}</button>
+              <button type="button" [disabled]="busy" (click)="reverse(e)">Reverse</button>
+              <button type="button" class="danger" [disabled]="busy" (click)="remove(e)">Delete</button>
+            </td>
+          </tr>
+          @if (expanded?.id === e.id) {
+            <tr>
+              <td colspan="7">
+                <table>
+                  <thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+                  <tbody>
+                    @for (l of expanded.lines; track l.id) {
+                      <tr>
+                        <td>{{ l.account }}</td>
+                        <td class="num">{{ l.debit | currency:'INR':'symbol':'1.2-2' }}</td>
+                        <td class="num">{{ l.credit | currency:'INR':'symbol':'1.2-2' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="3" class="muted">No lines.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr><td colspan="7" class="muted">No journal entries for this filter.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="list-toolbar" style="margin-top:12px">
+      <button type="button" class="btn" [disabled]="page <= 1" (click)="go(-1)">Previous</button>
+      <span class="muted">Page {{ page }} of {{ totalPages }}</span>
+      <button type="button" class="btn" [disabled]="page >= totalPages" (click)="go(1)">Next</button>
+    </div>
+  }
+
+  @if (tab === 'trial') {
+    <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">From <input type="date" [(ngModel)]="from" /></label>
+        <label class="field">To <input type="date" [(ngModel)]="to" /></label>
+        <button class="btn primary" type="button" (click)="loadTrial()">Apply</button>
+      </div>
+    </div>
+    @if (trial) {
+      <table>
+        <thead><tr><th>Code</th><th>Account</th><th>Type</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+        <tbody>
+          @for (r of trial.rows; track r.code) {
+            <tr>
+              <td>{{ r.code }}</td>
+              <td>{{ r.name }}</td>
+              <td>{{ r.type }}</td>
+              <td class="num">{{ r.debit | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td class="num">{{ r.credit | currency:'INR':'symbol':'1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="muted">No balances in this period.</td></tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr><th colspan="3">Total</th><th class="num">{{ trial.totalDebit | currency:'INR':'symbol':'1.2-2' }}</th><th class="num">{{ trial.totalCredit | currency:'INR':'symbol':'1.2-2' }}</th></tr>
+        </tfoot>
+      </table>
+    }
+  }
+
+  @if (tab === 'pl') {
+    <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">From <input type="date" [(ngModel)]="from" /></label>
+        <label class="field">To <input type="date" [(ngModel)]="to" /></label>
+        <button class="btn primary" type="button" (click)="loadPl()">Apply</button>
+      </div>
+    </div>
+    @if (pl) {
+      <div class="grid">
+        <div class="card">
+          <h3>Income</h3>
+          <table>
+            <thead><tr><th>Account</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              @for (r of pl.income; track r.code) {
+                <tr><td>{{ r.code }} — {{ r.name }}</td><td class="num">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td></tr>
+              } @empty { <tr><td colspan="2" class="muted">No income.</td></tr> }
+            </tbody>
+            <tfoot><tr><th>Total income</th><th class="num">{{ pl.totalIncome | currency:'INR':'symbol':'1.2-2' }}</th></tr></tfoot>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Expenses</h3>
+          <table>
+            <thead><tr><th>Account</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              @for (r of pl.expenses; track r.code) {
+                <tr><td>{{ r.code }} — {{ r.name }}</td><td class="num">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td></tr>
+              } @empty { <tr><td colspan="2" class="muted">No expenses.</td></tr> }
+            </tbody>
+            <tfoot><tr><th>Total expenses</th><th class="num">{{ pl.totalExpenses | currency:'INR':'symbol':'1.2-2' }}</th></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Net profit</div>
+          <div class="value" [class.success]="pl.netProfit >= 0" [class.danger]="pl.netProfit < 0">{{ pl.netProfit | currency:'INR':'symbol':'1.2-2' }}</div>
+        </div>
+      </div>
+    }
+  }
+
+  @if (tab === 'bs') {
+    <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">From <input type="date" [(ngModel)]="from" /></label>
+        <label class="field">To <input type="date" [(ngModel)]="to" /></label>
+        <button class="btn primary" type="button" (click)="loadBs()">Apply</button>
+      </div>
+    </div>
+    @if (bs) {
+      <div class="grid">
+        <div class="card">
+          <h3>Assets</h3>
+          <table>
+            <thead><tr><th>Account</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              @for (r of bs.assets.current; track r.code) {
+                <tr><td>{{ r.code }} — {{ r.name }}</td><td class="num">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td></tr>
+              }
+              @for (r of bs.assets.fixed; track r.code) {
+                <tr><td>{{ r.code }} — {{ r.name }}</td><td class="num">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td></tr>
+              }
+              @if (!bs.assets.current.length && !bs.assets.fixed.length) { <tr><td colspan="2" class="muted">No assets.</td></tr> }
+            </tbody>
+            <tfoot><tr><th>Total assets</th><th class="num">{{ bs.assets.total | currency:'INR':'symbol':'1.2-2' }}</th></tr></tfoot>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Liabilities &amp; equity</h3>
+          <table>
+            <thead><tr><th>Account</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              @for (r of bs.liabilities.current; track r.code) {
+                <tr><td>{{ r.code }} — {{ r.name }}</td><td class="num">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td></tr>
+              }
+              @for (r of bs.equity.items; track r.code) {
+                <tr><td>{{ r.code }} — {{ r.name }}</td><td class="num">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td></tr>
+              }
+              @if (!bs.liabilities.current.length && !bs.equity.items.length) { <tr><td colspan="2" class="muted">No liabilities.</td></tr> }
+            </tbody>
+            <tfoot><tr><th>Total liabilities &amp; equity</th><th class="num">{{ bs.liabilities.total + bs.equity.total | currency:'INR':'symbol':'1.2-2' }}</th></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    }
+  }
+
+  @if (tab === 'ledger') {
+    <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">Account
+          <input list="ledger-accounts" [(ngModel)]="ledgerAccount" placeholder="Account code, e.g. 1100" (change)="loadLedger()" />
+          <datalist id="ledger-accounts">
+            @for (a of accounts; track a.code) { <option [value]="a.code">{{ a.name }}</option> }
+          </datalist>
+        </label>
+        <label class="field">From <input type="date" [(ngModel)]="from" /></label>
+        <label class="field">To <input type="date" [(ngModel)]="to" /></label>
+        <button class="btn primary" type="button" (click)="loadLedger()">Apply</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Ref</th><th>Type</th><th>Narration</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>
+      <tbody>
+        @for (r of ledgerRows; track $index) {
+          <tr>
+            <td>{{ r.date | date:'dd MMM yyyy' }}</td>
+            <td>{{ r.ref || '—' }}</td>
+            <td>{{ r.refType || '—' }}</td>
+            <td>{{ r.narration || '—' }}</td>
+            <td class="num">{{ r.debit | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ r.credit | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num"><strong>{{ r.balance | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">{{ ledgerAccount ? 'No movements for this account.' : 'Pick an account to view its ledger.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (showCreate) {
+  <div class="modal-backdrop" (click)="showCreate = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>New journal entry</h3>
+      <div class="grid">
+        <label class="field">Date <input type="date" [(ngModel)]="form.date" /></label>
+        <label class="field">Reference <input [(ngModel)]="form.ref" placeholder="JV-001" /></label>
+        <label class="field" style="grid-column: span 2">Narration <input [(ngModel)]="form.narration" /></label>
+      </div>
+
+      <table style="margin-top:12px">
+        <thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th><th></th></tr></thead>
+        <tbody>
+          @for (l of form.lines; track $index; let idx = $index) {
+            <tr>
+              <td><input [(ngModel)]="l.account" [name]="'acct' + idx" placeholder="Account code or name" /></td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="l.debit" [name]="'dr' + idx" /></td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="l.credit" [name]="'cr' + idx" /></td>
+              <td><button type="button" class="danger" (click)="removeLine(idx)" [disabled]="form.lines.length <= 2">Remove</button></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td><button type="button" (click)="addLine()">Add line</button></td>
+            <td class="num"><strong>{{ formDebit | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+            <td class="num"><strong>{{ formCredit | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+            <td>
+              @if (formBalanced) { <span class="badge ok">Balanced</span> } @else { <span class="badge bad">Difference {{ (formDebit - formCredit) | currency:'INR':'symbol':'1.2-2' }}</span> }
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" [disabled]="saving" (click)="create()">{{ saving ? 'Posting…' : 'Post entry' }}</button>
+        <button type="button" (click)="showCreate = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showOpening) {
+  <div class="modal-backdrop" (click)="showOpening = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Post opening balance</h3>
+      <label class="field">Date <input type="date" [(ngModel)]="opening.date" /></label>
+      <table style="margin-top:12px">
+        <thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th><th></th></tr></thead>
+        <tbody>
+          @for (l of opening.lines; track $index; let idx = $index) {
+            <tr>
+              <td><input [(ngModel)]="l.account" [name]="'oacct' + idx" /></td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="l.debit" [name]="'odr' + idx" /></td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="l.credit" [name]="'ocr' + idx" /></td>
+              <td><button type="button" class="danger" (click)="removeOpeningLine(idx)" [disabled]="opening.lines.length <= 2">Remove</button></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td><button type="button" (click)="addOpeningLine()">Add line</button></td>
+            <td class="num">{{ openingDebit }}</td><td class="num">{{ openingCredit }}</td>
+            <td>@if (openingBalanced) { <span class="badge ok">Balanced</span> } @else { <span class="badge bad">Unbalanced</span> }</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" [disabled]="busy" (click)="postOpening()">{{ busy ? 'Posting...' : 'Post' }}</button>
+        <button type="button" (click)="showOpening = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showInvoicePayment) {
+  <div class="modal-backdrop" (click)="showInvoicePayment = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Post invoice payment</h3>
+      <div class="grid">
+        <label class="field">Invoice # <input [(ngModel)]="invoicePayment.invoiceNumber" /></label>
+        <label class="field">Client <input [(ngModel)]="invoicePayment.clientName" /></label>
+        <label class="field">Bill ID <input [(ngModel)]="invoicePayment.billId" placeholder="guid (optional)" /></label>
+        <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="invoicePayment.amount" /></label>
+        <label class="field">Mode <input [(ngModel)]="invoicePayment.mode" placeholder="cash / bank / upi" /></label>
+        <label class="field">Date <input type="date" [(ngModel)]="invoicePayment.date" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" [disabled]="busy" (click)="postInvoicePayment()">{{ busy ? 'Posting...' : 'Post' }}</button>
+        <button type="button" (click)="showInvoicePayment = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

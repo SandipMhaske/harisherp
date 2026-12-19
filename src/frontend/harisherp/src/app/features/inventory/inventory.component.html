@@ -1,0 +1,310 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Inventory</h2></div>
+    <div class="spacer"></div>
+    <a class="btn" routerLink="/expiry">Batches &amp; expiry</a>
+    <a class="btn" routerLink="/branches">Branches</a>
+    <button class="btn primary" type="button" (click)="openMove()">+ Record move</button>
+  </div>
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Godowns" [value]="godowns.length" hint="Storage locations" />
+    <app-kpi-card label="Stock rows" [value]="stock.length" hint="By product/location" />
+    <app-kpi-card label="Reorder alerts" [value]="reorder.length" hint="Low-stock items" [tone]="reorder.length ? 'warn' : 'default'" />
+    <app-kpi-card label="Book value" [value]="bookValue" hint="Current valuation" />
+  </div>
+
+  <div class="card" style="padding:12px 16px">
+    <div class="list-toolbar" style="margin-bottom:0">
+      <div class="list-filters">
+        <label class="field">Branch
+          <select [(ngModel)]="branchFilter" (change)="load()"><option value="">All branches</option>@for (b of branches; track b.id) { <option [value]="b.id">{{ b.name }}</option> }</select>
+        </label>
+      </div>
+      <span class="muted">Branch filter for viewing stock (not an auth boundary).</span>
+    </div>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="card">
+    <h3>Godowns</h3>
+    <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">New godown
+          <input [(ngModel)]="newGodown" placeholder="Main warehouse, Shop floor?" (keyup.enter)="addGodown()" />
+        </label>
+        <button class="btn primary" type="button" (click)="addGodown()">Add</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th></th></tr></thead>
+      <tbody>
+        @for (g of godowns; track g.id) {
+          <tr>
+            <td><strong>{{ g.name }}</strong></td>
+            <td class="row-actions"><button type="button" class="danger" (click)="removeGodown(g)">Delete</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="2" class="muted">No godowns yet. Add one before recording transfers.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="page-head"><h3>Reorder suggestions</h3><span class="muted">{{ reorder.length }} low-stock items</span><button class="btn spacer" type="button" (click)="reorderAll()">Create bulk draft PO</button></div>
+    <table>
+      <thead><tr><th>Product</th><th class="num">Stock</th><th class="num">Min</th><th class="num">Suggested</th><th></th></tr></thead>
+      <tbody>
+        @for (r of reorder; track r.productId) {
+          <tr><td>{{ r.name }}</td><td class="num">{{ r.stock }}</td><td class="num">{{ r.minStock }}</td><td class="num">{{ r.suggestedQty }}</td><td class="row-actions"><button type="button" (click)="createReorder(r)">Create draft PO</button></td></tr>
+        } @empty { <tr><td colspan="5" class="muted">No low-stock products.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="page-head"><h3>Stock valuation</h3><span class="muted">Book value {{ valuation?.totalBookValue | currency:'INR':'symbol':'1.2-2' }} · FIFO products consume cost layers</span></div>
+    <table>
+      <thead><tr><th>Product</th><th>Method</th><th class="num">Stock</th><th class="num">Avg cost</th><th class="num">Book value</th><th class="num">Open layers</th><th></th></tr></thead>
+      <tbody>
+        @for (v of valuation?.rows ?? []; track v.productId) {
+          <tr>
+            <td>{{ v.name }}</td>
+            <td><span class="badge info">{{ v.method }}</span></td>
+            <td class="num">{{ v.stock | number:'1.0-3' }}</td>
+            <td class="num">{{ v.averageCost | number:'1.2-4' }}</td>
+            <td class="num">{{ v.bookValue | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="num">{{ v.layerQty | number:'1.0-3' }} / {{ v.layerValue | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="row-actions"><button type="button" (click)="showLayers(v)">Layers</button></td>
+          </tr>
+        } @empty { <tr><td colspan="7" class="muted">No products.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="page-head"><h3>Pricing schemes</h3><span class="muted">Buy-x-get-y, percent discount or flat price offset</span><button class="btn spacer" type="button" (click)="editScheme()">New scheme</button></div>
+    <table>
+      <thead><tr><th>Name</th><th>Type</th><th>Product</th><th class="num">Buy</th><th class="num">Free</th><th class="num">Discount %</th><th>Valid</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (s of schemes; track s.id) {
+          <tr>
+            <td><strong>{{ s.name }}</strong></td>
+            <td>{{ s.schemeType }}</td>
+            <td>{{ s.productId ? productName(s.productId) : 'All products' }}</td>
+            <td class="num">{{ s.buyQty }}</td>
+            <td class="num">{{ s.freeQty }}</td>
+            <td class="num">{{ s.discountPercent }}</td>
+            <td>{{ s.validFrom ? (s.validFrom | date:'dd MMM') : '—' }} → {{ s.validTo ? (s.validTo | date:'dd MMM') : '—' }}</td>
+            <td><span class="badge" [class.ok]="s.active" [class.warn]="!s.active">{{ s.active ? 'active' : 'off' }}</span></td>
+            <td class="row-actions"><button type="button" (click)="editScheme(s)">Edit</button><button type="button" class="danger" (click)="removeScheme(s)">Delete</button></td>
+          </tr>
+        } @empty { <tr><td colspan="9" class="muted">No schemes.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="page-head">
+      <h3>Stock by godown</h3>
+      <button class="btn spacer" type="button" (click)="editStock()">Set stock</button>
+    </div>
+        <div class="list-toolbar">
+      <div class="list-filters">
+        <label class="field">Godown
+          <select [(ngModel)]="godownFilter" (change)="load()">
+            <option value="">All godowns</option>
+            @for (g of godowns; track g.id) { <option [value]="g.id">{{ g.name }}</option> }
+          </select>
+        </label>
+        <label class="search-field">
+          <span class="search-icon" aria-hidden="true">&#9906;</span>
+          <input type="search" [(ngModel)]="search" placeholder="Search products" aria-label="Search products" />
+        </label>
+      </div>
+      <span class="muted">{{ filteredStock.length }} rows</span>
+    </div>
+    <table>
+      <thead><tr><th>Product</th><th>Godown</th><th class="num">Quantity</th><th></th></tr></thead>
+      <tbody>
+        @for (s of filteredStock; track s.id) {
+          <tr>
+            <td><strong>{{ productName(s.productId) }}</strong></td>
+            <td>{{ godownName(s.godownId) }}</td>
+            <td class="num">{{ s.quantity | number:'1.0-3' }}</td>
+            <td class="row-actions"><button type="button" (click)="editStock(s)">Edit</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="muted">No stock rows for this filter.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Recent stock moves</h3>
+    <table>
+      <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>From</th><th>To</th><th class="num">Qty</th><th>Reason</th></tr></thead>
+      <tbody>
+        @for (m of moves; track m.id) {
+          <tr>
+            <td>{{ m.date | date:'dd MMM yyyy' }}</td>
+            <td>{{ productName(m.productId) }}</td>
+            <td><span class="badge" [class.info]="m.type === 'transfer'" [class.warn]="m.type === 'adjustment'">{{ m.type }}</span></td>
+            <td>{{ m.fromGodown ? godownName(m.fromGodown) : (m.godown ? godownName(m.godown) : '—') }}</td>
+            <td>{{ m.toGodown ? godownName(m.toGodown) : '—' }}</td>
+            <td class="num">{{ m.qty | number:'1.0-3' }}@if (m.type === 'adjustment' && m.delta) { <span class="muted"> ({{ m.delta > 0 ? '+' : '' }}{{ m.delta }})</span> }</td>
+            <td>{{ m.reason || m.note || '—' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">No stock moves yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (stockForm) {
+  <div class="modal-backdrop" (click)="stockForm = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>{{ stockForm.quantity ? 'Edit godown stock' : 'Set godown stock' }}</h3>
+      <div class="grid">
+        <label class="field">Godown
+          <select [(ngModel)]="stockForm.godownId">
+            <option value="">—</option>
+            @for (g of godowns; track g.id) { <option [value]="g.id">{{ g.name }}</option> }
+          </select>
+        </label>
+        <label class="field">Product
+          <select [(ngModel)]="stockForm.productId">
+            <option value="">—</option>
+            @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+          </select>
+        </label>
+        <label class="field">Quantity <input type="number" step="0.001" [(ngModel)]="stockForm.quantity" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" (click)="saveStock()">Save</button>
+        <button type="button" (click)="stockForm = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showMove) {
+  <div class="modal-backdrop" (click)="showMove = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Record stock move</h3>
+      <div class="grid">
+        <label class="field">Type
+          <select [(ngModel)]="move.type">
+            <option value="adjustment">Adjustment</option>
+            <option value="transfer">Godown transfer</option>
+          </select>
+        </label>
+        <label class="field">Date <input type="date" [(ngModel)]="move.date" /></label>
+        <label class="field">Product
+          <select [(ngModel)]="move.productId">
+            <option value="">—</option>
+            @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+          </select>
+        </label>
+        <label class="field">Quantity <input type="number" step="0.001" min="0" [(ngModel)]="move.qty" /></label>
+        @if (move.type === 'transfer') {
+          <label class="field">From godown
+            <select [(ngModel)]="move.fromGodown">
+              <option value="">—</option>
+              @for (g of godowns; track g.id) { <option [value]="g.id">{{ g.name }}</option> }
+            </select>
+          </label>
+          <label class="field">To godown
+            <select [(ngModel)]="move.toGodown">
+              <option value="">—</option>
+              @for (g of godowns; track g.id) { <option [value]="g.id">{{ g.name }}</option> }
+            </select>
+          </label>
+        } @else {
+          <label class="field">Godown
+            <select [(ngModel)]="move.godown">
+              <option value="">—</option>
+              @for (g of godowns; track g.id) { <option [value]="g.id">{{ g.name }}</option> }
+            </select>
+          </label>
+          <label class="field">Direction
+            <select [(ngModel)]="move.delta">
+              <option [ngValue]="0">Increase stock</option>
+              <option [ngValue]="-1">Decrease stock</option>
+            </select>
+          </label>
+        }
+        <label class="field">Reason <input [(ngModel)]="move.reason" placeholder="Damage, count correction, transfer…" /></label>
+        <label class="field" style="grid-column: span 2">Note <input [(ngModel)]="move.note" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" [disabled]="saving" (click)="saveMove()">{{ saving ? 'Saving…' : 'Save move' }}</button>
+        <button type="button" (click)="showMove = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (schemeForm) {
+  <div class="modal-backdrop" (click)="schemeForm = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>{{ schemeForm.id ? 'Edit scheme' : 'New scheme' }}</h3>
+      <div class="grid">
+        <label class="field">Name <input [(ngModel)]="schemeForm.name" /></label>
+        <label class="field">Type
+          <select [(ngModel)]="schemeForm.schemeType">
+            <option value="buy-x-get-y">Buy X get Y free</option>
+            <option value="discount-percent">Discount percent</option>
+            <option value="flat">Flat price offset</option>
+          </select>
+        </label>
+        <label class="field">Product
+          <select [(ngModel)]="schemeForm.productId">
+            <option value="">All products</option>
+            @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+          </select>
+        </label>
+        <label class="field">Buy qty <input type="number" step="0.001" [(ngModel)]="schemeForm.buyQty" /></label>
+        <label class="field">Free qty <input type="number" step="0.001" [(ngModel)]="schemeForm.freeQty" /></label>
+        <label class="field">Discount / offset <input type="number" step="0.01" [(ngModel)]="schemeForm.discountPercent" /></label>
+        <label class="field">Valid from <input type="date" [(ngModel)]="schemeForm.validFrom" /></label>
+        <label class="field">Valid to <input type="date" [(ngModel)]="schemeForm.validTo" /></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="schemeForm.active" /> Active</span></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" (click)="saveScheme()">Save scheme</button>
+        <button type="button" (click)="schemeForm = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (layers.length) {
+  <div class="modal-backdrop" (click)="layers = []">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Cost layers · {{ layerProductName }}</h3>
+      <table>
+        <thead><tr><th>Received</th><th>Source</th><th class="num">Received qty</th><th class="num">Remaining</th><th class="num">Unit cost</th><th class="num">Value</th></tr></thead>
+        <tbody>
+          @for (l of layers; track l.id) {
+            <tr>
+              <td>{{ l.receivedOn | date:'dd MMM yyyy' }}</td>
+              <td>{{ l.sourceType }} {{ l.sourceRef }}</td>
+              <td class="num">{{ l.qtyReceived | number:'1.0-3' }}</td>
+              <td class="num">{{ l.qtyRemaining | number:'1.0-3' }}</td>
+              <td class="num">{{ l.unitCost | number:'1.2-4' }}</td>
+              <td class="num">{{ l.qtyRemaining * l.unitCost | currency:'INR':'symbol':'1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="row-actions" style="margin-top:14px"><button type="button" (click)="layers = []">Close</button></div>
+    </div>
+  </div>
+}

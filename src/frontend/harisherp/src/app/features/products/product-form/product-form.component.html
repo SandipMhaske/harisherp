@@ -1,0 +1,44 @@
+<div class="page" style="max-width:960px">
+  <div class="page-head"><div><h2>New Item</h2></div><div class="spacer"></div><a class="btn" routerLink="/products">Cancel</a></div>
+
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card">
+    <form (ngSubmit)="submit()" class="grid">
+      <label class="field">Name
+        <input [(ngModel)]="name" name="name" placeholder="Name" required />
+      </label>
+      <label class="field">HSN / SAC
+        <input [(ngModel)]="hsn" name="hsn" (blur)="suggestRate()" />
+        @if (hsnHint) { <span class="muted">{{ hsnHint }}</span> }
+      </label>
+      <label class="field">Rate
+        <input type="number" [(ngModel)]="rate" name="rate" placeholder="Rate" min="0" step="0.01" />
+      </label>
+      <label class="field">Tax %
+        <input type="number" [(ngModel)]="taxPercent" name="taxPercent" placeholder="Tax %" min="0" step="0.01" />
+      </label>
+      <label class="field">Opening stock
+        <input type="number" [(ngModel)]="stock" name="stock" min="0" step="0.01" />
+      </label>
+      <label class="field">Unit
+        <input [(ngModel)]="unit" name="unit" />
+      </label>
+      <label class="field">Expiry tracking
+        <select [(ngModel)]="expiryTracking" name="expiryTracking">
+          <option value="none">No expiry tracking</option>
+          <option value="batch">Batch level expiry</option>
+        </select>
+      </label>
+      <label class="field">Shelf life (days)
+        <input type="number" [(ngModel)]="shelfLifeDays" name="shelfLifeDays" min="0" />
+      </label>
+      <label class="field">Warning days
+        <input type="number" [(ngModel)]="warningDays" name="warningDays" min="0" />
+      </label>
+      <label class="field">Minimum saleable days
+        <input type="number" [(ngModel)]="minSaleableDays" name="minSaleableDays" min="0" />
+      </label>
+      <div class="field" style="grid-column:1 / -1"><span>&nbsp;</span><button class="primary" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : 'Save' }}</button></div>
+    </form>
+  </div>
+</div>

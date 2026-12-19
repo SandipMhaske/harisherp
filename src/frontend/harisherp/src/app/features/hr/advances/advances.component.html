@@ -1,0 +1,121 @@
+<div class="page">
+  <div class="page-head"><div><h2>Employee Advances</h2></div><div class="spacer"></div><a class="btn" routerLink="/hr">Back to HR</a></div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="card">
+    <h3>New advance</h3>
+    <form class="grid" (ngSubmit)="create()">
+      <label class="field">Employee
+        <select name="employeeId" [(ngModel)]="form.employeeId">
+          <option value="">Select employee</option>
+          @for (e of employees; track e.id) { <option [value]="e.id">{{ e.name }}</option> }
+        </select>
+      </label>
+      <label class="field">Amount <input name="amount" type="number" min="0" step="0.01" [(ngModel)]="form.amount" /></label>
+      <label class="field">Date <input name="date" type="date" [(ngModel)]="form.date" /></label>
+      <label class="field">Status
+        <select name="status" [(ngModel)]="form.status">
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="active">Active</option>
+        </select>
+      </label>
+      <div class="field"><span>&nbsp;</span><button class="primary" type="submit" [disabled]="saving">Create advance</button></div>
+    </form>
+  </div>
+
+    <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="search-field">
+        <span class="search-icon" aria-hidden="true">&#9906;</span>
+        <input type="search" [(ngModel)]="search" placeholder="Search advances" aria-label="Search advances" />
+      </label>
+      <select class="filter-select" [(ngModel)]="statusFilter" aria-label="Status">
+        <option value="">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="active">Active</option>
+        <option value="closed">Closed</option>
+        <option value="repaid">Repaid</option>
+      </select>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Employee</th><th>Date</th><th class="num">Amount</th><th class="num">Repaid</th><th class="num">Outstanding</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      @for (a of rows; track a.id) {
+        <tr>
+          <td>{{ employeeName(a.employeeId) }}</td>
+          <td>{{ a.date | date:'dd MMM yyyy' }}</td>
+          <td class="num">{{ a.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="num">{{ a.repaidAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="num"><strong>{{ outstanding(a) | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+          <td><span class="badge" [class.ok]="a.status === 'closed' || a.status === 'repaid'" [class.info]="a.status === 'active' || a.status === 'approved'" [class.warn]="a.status === 'pending'">{{ a.status }}</span></td>
+          <td class="row-actions">
+            <button type="button" [disabled]="saving" (click)="startEdit(a)">Edit</button>
+            <button type="button" [disabled]="saving || outstanding(a) <= 0" (click)="startRepay(a)">Repay</button>
+            <button type="button" class="danger" [disabled]="saving" (click)="remove(a)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="muted">No advances found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (editing) {
+  <div class="modal-backdrop" (click)="editing = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Edit advance</h3>
+      <div class="grid">
+        <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="editing.amount" /></label>
+        <label class="field">Date <input type="date" [(ngModel)]="editing.date" /></label>
+        <label class="field">Status
+          <select [(ngModel)]="editing.status">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="active">Active</option>
+            <option value="closed">Closed</option>
+            <option value="repaid">Repaid</option>
+          </select>
+        </label>
+        <label class="field">Repaid amount <input type="number" step="0.01" [(ngModel)]="editing.repaidAmount" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" [disabled]="saving" (click)="saveEdit()">Save</button>
+        <button type="button" (click)="editing = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (repaying) {
+  <div class="modal-backdrop" (click)="repaying = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Record repayment</h3>
+      <p class="muted">{{ employeeName(repaying.employeeId) }} — outstanding {{ outstanding(repaying) | currency:'INR':'symbol':'1.2-2' }}</p>
+      <div class="grid">
+        <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="repayment.amount" /></label>
+        <label class="field">Date <input type="date" [(ngModel)]="repayment.date" /></label>
+        <label class="field">Method
+          <select [(ngModel)]="repayment.method">
+            <option>Bank Transfer</option>
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Cheque</option>
+          </select>
+        </label>
+        <label class="field">Reference <input [(ngModel)]="repayment.refNo" /></label>
+        <label class="field" style="grid-column: span 2">Note <input [(ngModel)]="repayment.note" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" [disabled]="saving" (click)="saveRepayment()">Record repayment</button>
+        <button type="button" (click)="repaying = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

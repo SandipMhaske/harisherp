@@ -1,0 +1,126 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="sidebarOpen">
+    <a class="brand" routerLink="/dashboard" (click)="sidebarOpen = false">
+      <span class="brand-mark">H</span>
+      <span>
+        <strong>HarishERP</strong>
+        <small>Business workspace</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      @for (group of groups; track group.label) {
+        <section class="nav-group">
+          <p class="nav-label">{{ group.label }}</p>
+          @for (item of group.items; track item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="sidebarOpen = false">
+              {{ item.label }}
+            </a>
+          }
+        </section>
+      }
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="who">
+        <strong>{{ auth.userName }}</strong>
+        <span>{{ auth.role || 'User' }}</span>
+      </div>
+      <button type="button" class="quiet" (click)="logout()">Sign out</button>
+      <button type="button" class="quiet danger" (click)="logoutAll()">Sign out everywhere</button>
+    </div>
+  </aside>
+
+  @if (sidebarOpen) {
+    <button type="button" class="backdrop" aria-label="Close navigation" (click)="sidebarOpen = false"></button>
+  }
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="menu" aria-label="Toggle navigation" (click)="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="crumbs">
+        <span>{{ pageSection }}</span>
+        <strong>{{ pageTitle }}</strong>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="search-btn" (click)="palette?.show()" aria-label="Search Ctrl K">
+          <span class="search-icon" aria-hidden="true">&#9906;</span>
+          <span>Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <span class="today">{{ today | date:'dd MMM yyyy' }}</span>
+
+        <button type="button" class="icon-btn" (click)="syncNow()" [disabled]="!auth.isAuthenticated()" title="Sync" aria-label="Sync">
+          &#8635; @if (pending > 0) { <span class="count">{{ pending }}</span> }
+        </button>
+
+        <div class="alerts">
+          <button type="button" class="icon-btn" [attr.aria-expanded]="showNotifs" (click)="showNotifs = !showNotifs; quickOpen = false" title="Notifications" aria-label="Notifications">
+            &#128276;
+            @if (alertCount > 0) { <span class="count warn">{{ alertCount }}</span> }
+          </button>
+
+          @if (showNotifs) {
+            <div class="popover">
+              <div class="alert-row" style="font-size:12px;opacity:.8">
+                <span>{{ alertsError || (alertsCheckedAt ? ('Last checked ' + (alertsCheckedAt | date:'shortTime')) : 'Alerts not checked yet') }}</span>
+              </div>
+              @if (expiredCount > 0) {
+                <button type="button" class="alert-row danger" (click)="openExpiry()">
+                  <strong>{{ expiredCount }} expired batch{{ expiredCount === 1 ? '' : 'es' }}</strong>
+                  <span>{{ notifications.expired.slice(0, 3).map(b => b.batchNumber).join(', ') }}</span>
+                </button>
+              }
+              @if (expiringCount > 0) {
+                <button type="button" class="alert-row warn" (click)="openExpiry()">
+                  <strong>{{ expiringCount }} batch{{ expiringCount === 1 ? '' : 'es' }} nearing expiry</strong>
+                  <span>Review offers, transfer, or supplier return</span>
+                </button>
+              }
+              @if (alertCount === 0) {
+                <p class="empty">No expiry alerts.</p>
+              }
+            </div>
+          }
+        </div>
+
+        @if (quickActions.length) {
+          <div class="create">
+            <button type="button" class="primary new-btn" [attr.aria-expanded]="quickOpen" (click)="quickOpen = !quickOpen; showNotifs = false">
+              <span aria-hidden="true">+</span> New
+            </button>
+            @if (quickOpen) {
+              <div class="popover create-menu">
+                @for (action of quickActions; track action.route) {
+                  <a class="alert-row" [routerLink]="action.route" (click)="quickOpen = false">{{ action.label }}</a>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="profile-chip" [title]="auth.userName">{{ (auth.userName || 'U').slice(0,1) }}</div>
+      </div>
+    </header>
+
+    <main class="content">
+      @if (!online) {
+        <div class="offline-banner" role="status" aria-live="polite">
+          You are offline. Changes that support offline mode will be queued and synced when connection returns; others may fail.
+        </div>
+      }
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-command-palette />

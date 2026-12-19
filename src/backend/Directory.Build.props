@@ -1,0 +1,6 @@
+<Project>
+  <!-- Pin the transitive Pkcs dependency above the patched 9.0.21 (CVE-2026-84008). -->
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+  </ItemGroup>
+</Project>

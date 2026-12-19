@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="page-head"><div><h2>Batches</h2></div><span class="muted">{{ rows.length }} batches</span><div class="spacer"></div><button class="btn primary" type="button" (click)="openNew()">+ New</button></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="card">
+    <h3>{{ editing ? 'Edit batch' : 'New batch' }}</h3>
+    <div class="grid">
+      <label class="field">Product
+        <select [(ngModel)]="form.productId" [disabled]="editing">@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select>
+      </label>
+      <label class="field">Batch # <input [(ngModel)]="form.batchNumber" /></label>
+      <label class="field">Mfg date <input type="date" [(ngModel)]="form.manufacturingDate" /></label>
+      <label class="field">Expiry <input type="date" [(ngModel)]="form.expiryDate" /></label>
+      <label class="field">Supplier <input [(ngModel)]="form.supplierName" /></label>
+      <label class="field">Supplier GSTIN <input [(ngModel)]="form.supplierGstin" /></label>
+      <label class="field">Purchase ID <input [(ngModel)]="form.purchaseId" /></label>
+      <label class="field">Quantity <input type="number" step="0.001" [(ngModel)]="form.quantity" /></label>
+      <label class="field">Available <input type="number" step="0.001" [(ngModel)]="form.availableQty" /></label>
+      <label class="field">Purchase rate <input type="number" step="0.01" [(ngModel)]="form.purchaseRate" /></label>
+      <label class="field">MRP <input type="number" step="0.01" [(ngModel)]="form.mrp" /></label>
+      <label class="field">Selling price <input type="number" step="0.01" [(ngModel)]="form.sellingPrice" /></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px">
+      <button class="primary" type="button" (click)="save()">{{ editing ? 'Save' : 'Create' }}</button>
+      <button type="button" (click)="openNew()">Clear</button>
+    </div>
+  </div>
+
+  <div class="list-toolbar"><div class="list-filters"><label class="field">Product
+    <select class="filter-select" [(ngModel)]="productFilter" (change)="load()"><option value="">All items</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select>
+  </label></div></div>
+
+  <table>
+    <thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th class="num">Available</th><th class="num">Qty</th><th>Status</th><th>Flags</th><th></th></tr></thead>
+    <tbody>
+      @for (b of rows; track b.id) {
+        <tr><td>{{ productName(b.productId) }}</td><td><strong>{{ b.batchNumber }}</strong></td><td>{{ b.expiryDate ? (b.expiryDate | date:'dd MMM yyyy') : '—' }}</td>
+          <td class="num">{{ b.availableQty }}</td><td class="num">{{ b.quantity }}</td><td>{{ b.status || '—' }}</td>
+          <td>@if (b.blocked) { <span class="badge warn">blocked</span> } @if (b.quarantined) { <span class="badge bad">quarantined</span> }</td>
+          <td class="row-actions">
+            <button type="button" (click)="openEdit(b)">Edit</button>
+            <button type="button" (click)="viewLedger(b)">Ledger</button>
+            <button type="button" (click)="action(b, b.blocked ? 'unblock' : 'block')">{{ b.blocked ? 'Unblock' : 'Block' }}</button>
+            <button type="button" (click)="action(b, b.quarantined ? 'release' : 'quarantine')">{{ b.quarantined ? 'Release' : 'Quarantine' }}</button>
+            <button type="button" (click)="action(b, 'write-off')">Write-off</button>
+            <button type="button" (click)="action(b, 'supplier-return')">Supplier return</button>
+            <button type="button" class="danger" (click)="remove(b)">Delete</button>
+          </td></tr>
+      } @empty { <tr><td colspan="8" class="muted">No batches.</td></tr> }
+    </tbody>
+  </table>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Serial assign (minimal)</h3>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Product <select [(ngModel)]="serialProductId"><option value="">--</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select></label>
+      <label class="field">Batch (optional) <select [(ngModel)]="serialBatchId"><option value="">--</option>@for (b of rows; track b.id) { <option [value]="b.id">{{ b.batchNumber }}</option> }</select></label>
+      <label class="field" style="min-width:320px">Serials (comma/space) <input [(ngModel)]="serialNumbers" placeholder="S1, S2, S3" /></label>
+      <button class="primary" type="button" (click)="assignSerials()">Assign</button>
+    </div></div>
+    <p class="muted">Creates available serial rows. Tracked-product sale requires matching serial count.</p>
+  </div>
+
+  @if (ledger) {
+    <div class="card" style="margin-top:16px">
+      <h3>Batch ledger</h3>
+      <pre style="overflow:auto;max-height:40vh">{{ ledger | json }}</pre>
+    </div>
+  }
+
+  <div class="card" style="margin-top:16px">
+    <h3>FEFO allocation</h3>
+    <div class="list-toolbar"><div class="list-filters">
+      <label class="field">Product <select [(ngModel)]="fefoProduct">@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select></label>
+      <label class="field">Qty <input type="number" step="0.001" [(ngModel)]="fefoQty" /></label>
+      <label class="field">Min shelf days <input type="number" [(ngModel)]="fefoMinShelf" /></label>
+      <button type="button" (click)="fefo()">Preview</button>
+      <button class="primary" type="button" (click)="consumeFefo()">Consume</button>
+    </div></div>
+    <pre style="overflow:auto;max-height:40vh">{{ fefoResult | json }}</pre>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+{
+  "ConnectionStrings": {
+    "AuthConnection": "Server=(localdb)\\mssqllocaldb;Database=AuthServer_Dev;Trusted_Connection=True;TrustServerCertificate=True"
+  },
+  "Jwt": {
+    "Key": "dev-only-jwt-key-change-before-any-real-deployment"
+  },
+  "AngularAppUrl": "http://localhost:4200",
+  "OpenIddict": {
+    "Issuer": "http://localhost:5101",
+    "SpaRedirectUris": [
+      "http://localhost:4200/auth/callback"
+    ],
+    "SpaPostLogoutRedirectUris": [
+      "http://localhost:4200/"
+    ],
+    "ApiClientSecret": "dev-only-openiddict-api-secret-change-me"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:4200",
+      "http://localhost:4201",
+      "http://localhost:4202"
+    ]
+  }
+}

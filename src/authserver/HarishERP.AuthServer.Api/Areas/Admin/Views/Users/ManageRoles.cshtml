@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Manage Roles";
+    var user = ViewBag.User as HarishERP.AuthServer.Models.AppUser;
+    var userRoles = ViewBag.UserRoles as IList<string>;
+    var allRoles = ViewBag.AllRoles as IList<string>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-shield-check"></i> Manage Roles for @user?.Name</h2>
+    <a asp-action="Details" asp-route-id="@user?.Id" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="ManageRoles" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@user?.Id" />
+
+            <p>Select the roles to assign to this user:</p>
+
+            @if (allRoles != null)
+            {
+                foreach (var role in allRoles)
+                {
+                    var isChecked = userRoles != null && userRoles.Contains(role);
+                    <div class="form-check mb-2">
+                        <input type="checkbox" name="selectedRoles" value="@role" class="form-check-input" id="role_@role" @(isChecked ? "checked" : "") />
+                        <label class="form-check-label" for="role_@role">@role</label>
+                    </div>
+                }
+            }
+
+            <button type="submit" class="btn btn-primary mt-3">
+                <i class="bi bi-save"></i> Save Roles
+            </button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,7 @@
+<div class="page">
+  <div class="page-head"><div><h2>Tenant / Branch Scope</h2></div><span class="muted">Read-only</span></div>
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card"><h3>tenant_id</h3><p class="muted">server-issued JWT; no browser tenant</p><strong>{{ tenantKey }}</strong></div>
+  <div class="card"><h3>Branches</h3><table><thead><tr><th>Name</th><th>Code</th><th>Active</th></tr></thead><tbody>@for (b of branches; track b.id) { <tr><td>{{ b.name }}</td><td>{{ b.code || '—' }}</td><td>{{ b.active ? 'Yes' : 'No' }}</td></tr> } @empty { <tr><td colspan="3" class="muted">No branches.</td></tr> }</tbody></table></div>
+  <div class="card"><h3>Scope</h3><p class="muted">Tenant scope comes from your authenticated session. Branch records listed here belong to the current installation.</p></div>
+</div>

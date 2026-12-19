@@ -1,0 +1,21 @@
+<div class="page">
+  <div class="page-head"><h2>Self service</h2><span class="muted">GET /api/self · POST /api/self/leave</span></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="grid">
+    <div class="card"><h3>Employee</h3><pre style="max-height:50vh;overflow:auto">{{ data?.employee | json }}</pre></div>
+    <div class="card">
+      <h3>Apply leave</h3>
+      <div class="grid">
+        <label class="field">Leave type
+          <select [(ngModel)]="form.leaveTypeId">@for (t of leaveTypes; track t.id) { <option [value]="t.id">{{ t.name }}</option> }</select></label>
+        <label class="field">From <input type="date" [(ngModel)]="form.fromDate" /></label>
+        <label class="field">To <input type="date" [(ngModel)]="form.toDate" /></label>
+        <label class="field" style="grid-column: span 2">Reason <input [(ngModel)]="form.reason" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="apply()">Apply</button></div>
+    </div>
+  </div>
+  <div class="card"><h3>My leave requests</h3><pre style="max-height:40vh;overflow:auto">{{ data?.leaves | json }}</pre></div>
+  <div class="card"><h3>My attendance</h3><pre style="max-height:40vh;overflow:auto">{{ data?.attendance | json }}</pre></div>
+</div>

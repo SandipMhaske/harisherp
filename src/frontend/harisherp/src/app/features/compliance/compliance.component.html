@@ -1,0 +1,267 @@
+<div class="glass-panel" style="padding:1.25rem;margin-bottom:1rem">
+  <div class="page-head">
+    <div><h2>GST / Compliance</h2></div>
+  </div>
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end">
+    <label>From <input type="date" class="form-input" [(ngModel)]="gstFrom" /></label>
+    <label>To <input type="date" class="form-input" [(ngModel)]="gstTo" /></label>
+    <button type="button" (click)="downloadGstr1()" [disabled]="gstReturnBusy">Download GSTR-1 JSON</button>
+    <button type="button" (click)="downloadHsn()" [disabled]="gstReturnBusy">Download HSN summary</button>
+    <button type="button" (click)="loadGstr3b()" [disabled]="gstReturnBusy">Build GSTR-3B</button>
+    <label>FY <input class="form-input" style="width:7rem" [(ngModel)]="gstFy" placeholder="2026-27" /></label>
+    <button type="button" (click)="loadGstr9()" [disabled]="gstReturnBusy">Build GSTR-9</button>
+  </div>
+  <p style="color:#b91c1c" *ngIf="gstReturnError">{{ gstReturnError }}</p>
+
+  <ng-container *ngIf="gst3b">
+    <h3 style="margin-top:1rem">GSTR-3B · {{ gst3b.from | date:'dd MMM yyyy' }} to {{ gst3b.to | date:'dd MMM yyyy' }}</h3>
+    <table class="data-table">
+      <thead><tr><th>Section</th><th>Taxable value</th><th>IGST</th><th>CGST</th><th>SGST/UTGST</th><th>Cess</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>3.1(a) Outward taxable supplies</td>
+          <td>{{ gst3b.outwardSupplies.taxable | currency:'INR' }}</td>
+          <td>{{ gst3b.outwardSupplies.igst | currency:'INR' }}</td>
+          <td>{{ gst3b.outwardSupplies.cgst | currency:'INR' }}</td>
+          <td>{{ gst3b.outwardSupplies.sgst | currency:'INR' }}</td>
+          <td>{{ gst3b.outwardSupplies.cess | currency:'INR' }}</td>
+        </tr>
+        <tr>
+          <td>Zero-rated supplies</td>
+          <td>{{ gst3b.outwardSupplies.zeroRated | currency:'INR' }}</td>
+          <td colspan="4"></td>
+        </tr>
+        <tr>
+          <td>Nil-rated / exempt</td>
+          <td>{{ gst3b.outwardSupplies.nilExempt | currency:'INR' }}</td>
+          <td colspan="4"></td>
+        </tr>
+        <tr>
+          <td>4(A) ITC as per books</td>
+          <td>{{ gst3b.itc.taxable | currency:'INR' }}</td>
+          <td>{{ gst3b.itc.igst | currency:'INR' }}</td>
+          <td>{{ gst3b.itc.cgst | currency:'INR' }}</td>
+          <td>{{ gst3b.itc.sgst | currency:'INR' }}</td>
+          <td>{{ gst3b.itc.cess | currency:'INR' }}</td>
+        </tr>
+        <tr>
+          <td><strong>Net tax payable</strong></td>
+          <td></td>
+          <td>{{ gst3b.netPayable.igst | currency:'INR' }}</td>
+          <td>{{ gst3b.netPayable.cgst | currency:'INR' }}</td>
+          <td>{{ gst3b.netPayable.sgst | currency:'INR' }}</td>
+          <td>{{ gst3b.netPayable.cess | currency:'INR' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted">Credit carry-forward: {{ gst3b.itcCarryForward.total | currency:'INR' }}. {{ gst3b.notes.join(' ') }}</p>
+  </ng-container>
+
+  <ng-container *ngIf="gst9">
+    <h3 style="margin-top:1rem">GSTR-9 · FY {{ gst9.fy }}</h3>
+    <table class="data-table">
+      <thead><tr><th>Head</th><th>Taxable value</th><th>IGST</th><th>CGST</th><th>SGST/UTGST</th><th>Cess</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Outward supplies (net of credit notes)</td>
+          <td>{{ gst9.outward.taxable | currency:'INR' }}</td>
+          <td>{{ gst9.outward.igst | currency:'INR' }}</td>
+          <td>{{ gst9.outward.cgst | currency:'INR' }}</td>
+          <td>{{ gst9.outward.sgst | currency:'INR' }}</td>
+          <td>{{ gst9.outward.cess | currency:'INR' }}</td>
+        </tr>
+        <tr>
+          <td>ITC as per books</td>
+          <td></td>
+          <td>{{ gst9.itc.igst | currency:'INR' }}</td>
+          <td>{{ gst9.itc.cgst | currency:'INR' }}</td>
+          <td>{{ gst9.itc.sgst | currency:'INR' }}</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><strong>Tax paid / payable</strong></td>
+          <td></td>
+          <td>{{ gst9.taxPaid.igst | currency:'INR' }}</td>
+          <td>{{ gst9.taxPaid.cgst | currency:'INR' }}</td>
+          <td>{{ gst9.taxPaid.sgst | currency:'INR' }}</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted">
+      {{ gst9.counts.invoices }} invoices · {{ gst9.counts.creditNotes }} credit notes · {{ gst9.counts.purchases }} purchases.
+      {{ gst9.note }}
+    </p>
+  </ng-container>
+</div>
+
+<div class="glass-panel" style="padding:1.25rem;margin-bottom:1rem">
+  <h2>GSTR-2B upload and ITC match</h2>
+  <p class="page-subtitle">Upload the portal JSON file (docdata.b2b or b2b). Compares supplier GSTIN + invoice number with purchase bills.</p>
+  <input type="file" accept=".json,application/json" (change)="onGstrFile($event)" />
+  <p *ngIf="gstrBusy">Matching…</p>
+  <p style="color:#b91c1c" *ngIf="gstrError">{{ gstrError }}</p>
+  <ng-container *ngIf="gstr2b">
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin:1rem 0">
+      <div><strong>{{ gstr2b.documents }}</strong> documents</div>
+      <div><strong>{{ gstr2b.matched }}</strong> matched</div>
+      <div><strong>{{ gstr2b.unmatched }}</strong> missing in books</div>
+      <div>Eligible ITC: <strong>{{ gstr2b.totalItc | currency:'INR' }}</strong></div>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Supplier</th><th>GSTIN</th><th>Invoice</th><th>Taxable</th><th>ITC</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of gstr2b.rows">
+          <td>{{ row.supplierName }}</td>
+          <td>{{ row.supplierGstin }}</td>
+          <td>{{ row.invoiceNumber }}</td>
+          <td>{{ row.taxableValue | currency:'INR' }}</td>
+          <td>{{ row.cgst + row.sgst + row.igst + row.cess | currency:'INR' }}</td>
+          <td>{{ row.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-container>
+</div>
+
+<div class="glass-panel" style="padding:1.25rem;margin-bottom:1rem">
+  <h2>ITR-4 Sugam field map</h2>
+  <p class="page-subtitle">Computes tax and maps the values to the ITR-4 form. PAN/Aadhaar are filled manually.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem">
+    <label>Salary (gross)<input type="number" class="form-input" [(ngModel)]="itr.salary" /></label>
+    <label>House property (net)<input type="number" class="form-input" [(ngModel)]="itr.housePropertyIncome" /></label>
+    <label>Other sources<input type="number" class="form-input" [(ngModel)]="itr.otherSources" /></label>
+    <label>Business income (books)<input type="number" class="form-input" [(ngModel)]="itr.businessIncome" /></label>
+    <label>Regime
+      <select class="form-input" [(ngModel)]="itr.regime">
+        <option value="new">New</option>
+        <option value="old">Old</option>
+      </select>
+    </label>
+    <label>Presumptive section
+      <select class="form-input" [(ngModel)]="itr.presumptiveSection">
+        <option value="">None (books)</option>
+        <option value="44AD">44AD business</option>
+        <option value="44ADA">44ADA profession</option>
+      </select>
+    </label>
+    <ng-container *ngIf="itr.presumptiveSection">
+      <label>Digital receipts<input type="number" class="form-input" [(ngModel)]="itr.digitalReceipts" /></label>
+      <label>Cash receipts<input type="number" class="form-input" [(ngModel)]="itr.cashReceipts" /></label>
+      <label>Declared income (optional)<input type="number" class="form-input" [(ngModel)]="itr.declaredIncome" /></label>
+    </ng-container>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.75rem;margin-top:0.75rem">
+    <label>80C<input type="number" class="form-input" [(ngModel)]="itr.deductions['80C']" /></label>
+    <label>80D<input type="number" class="form-input" [(ngModel)]="itr.deductions['80D']" /></label>
+    <label>80CCD(1B)<input type="number" class="form-input" [(ngModel)]="itr.deductions['80CCD1B']" /></label>
+    <label>80TTA<input type="number" class="form-input" [(ngModel)]="itr.deductions['80TTA']" /></label>
+    <label>80E<input type="number" class="form-input" [(ngModel)]="itr.deductions['80E']" /></label>
+    <label>80G<input type="number" class="form-input" [(ngModel)]="itr.deductions['80G']" /></label>
+    <label>80CCD(2)<input type="number" class="form-input" [(ngModel)]="itr.deductions['80CCD2']" /></label>
+  </div>
+  <button type="button" style="margin-top:0.75rem" (click)="computeItr()" [disabled]="itrBusy">
+    {{ itrBusy ? 'Computing…' : 'Build ITR-4 field map' }}
+  </button>
+  <p style="color:#b91c1c" *ngIf="itrError">{{ itrError }}</p>
+  <ng-container *ngIf="itrResult">
+    <p style="margin-top:1rem">
+      Taxable income <strong>{{ itrResult.tax.taxableIncome | currency:'INR' }}</strong>,
+      total tax payable <strong>{{ itrResult.tax.totalTax | currency:'INR' }}</strong>
+      ({{ itrResult.tax.regime }} regime).
+    </p>
+    <p *ngIf="itrResult.presumptive?.notes?.length" style="color:#92400e">
+      {{ itrResult.presumptive.notes.join(' ') }}
+    </p>
+    <table class="data-table">
+      <thead><tr><th>Section</th><th>Field</th><th>Value</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let row of itrResult.rows">
+          <td>{{ row.section }}</td>
+          <td [style.font-weight]="row.bold ? '600' : '400'">{{ row.field }}</td>
+          <td [style.font-weight]="row.bold ? '600' : '400'">
+            {{ row.value !== null ? (row.value | currency:'INR') : row.text }}
+          </td>
+          <td>{{ row.note }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-container>
+</div>
+
+<div class="glass-panel" style="padding:1.25rem">
+  <h2>Bank statement review</h2>
+  <p class="page-subtitle">Upload or paste a CSV from SBI, HDFC, ICICI, Axis, Kotak, PNB or Yes Bank. Rows are categorised for ITR review.</p>
+  <input type="file" accept=".csv,text/csv" (change)="onBankFile($event)" />
+  <textarea class="form-input" rows="6" style="width:100%;margin-top:0.75rem"
+            [(ngModel)]="csvText" placeholder="Paste bank CSV here"></textarea>
+  <button type="button" style="margin-top:0.75rem" (click)="parseBank()" [disabled]="bankBusy || !csvText.trim()">
+    {{ bankBusy ? 'Reading…' : 'Read statement' }}
+  </button>
+  <p style="color:#b91c1c" *ngIf="bankError">{{ bankError }}</p>
+  <ng-container *ngIf="bankResult">
+    <p style="margin-top:1rem"><strong>{{ bankResult.bankName }}</strong> · {{ bankResult.transactions.length }} transactions</p>
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Balance</th><th>Category</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let row of bankResult.transactions">
+          <td>{{ row.date }}</td>
+          <td>{{ row.description }}</td>
+          <td>{{ row.debit | currency:'INR' }}</td>
+          <td>{{ row.credit | currency:'INR' }}</td>
+          <td>{{ row.balance | currency:'INR' }}</td>
+          <td>{{ row.category }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-container>
+</div>
+
+<div class="card">
+  <div class="page-head">
+    <div><h2>Compliance &amp; E-Invoicing</h2></div>
+  </div>
+  @if (taxError) { <p class="message error" role="alert">{{ taxError }}</p> }
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Effective from</th><th>Status</th><th>Rules</th><th></th></tr></thead>
+    <tbody>
+      @for (s of taxSets; track s.id) {
+        <tr>
+          <td><strong>{{ s.code }}</strong></td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.effectiveFrom | date:'dd MMM yyyy' }}</td>
+          <td><span class="badge" [class.ok]="s.active" [class.warn]="!s.active">{{ s.active ? 'active' : 'off' }}</span></td>
+          <td><code style="white-space:pre-wrap">{{ s.rulesJson }}</code></td>
+          <td class="row-actions"><button type="button" (click)="editTaxSet(s)">Edit</button><button type="button" class="danger" (click)="removeTaxSet(s)">Delete</button></td>
+        </tr>
+      } @empty { <tr><td colspan="6" class="muted">No tax rule versions yet.</td></tr> }
+    </tbody>
+  </table>
+  <div class="list-toolbar" style="margin-top:10px">
+    <div class="list-filters">
+      <label class="field">Resolve HSN <input [(ngModel)]="taxResolveHsn" (keyup.enter)="resolveTax()" /></label>
+      <button type="button" class="btn" (click)="resolveTax()">Resolve</button>
+    @if (taxResolve) { <span class="badge ok">{{ taxResolve.code }} · {{ taxResolve.rate }}% + {{ taxResolve.cess }}% cess</span> }
+  </div>
+</div>
+
+@if (taxForm) {
+  <div class="modal-backdrop" (click)="taxForm = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>{{ taxForm.id ? 'Edit' : 'New' }} tax rule version</h3>
+      <div class="grid">
+        <label class="field">Code <input [(ngModel)]="taxForm.code" placeholder="GST-2026-07" /></label>
+        <label class="field">Name <input [(ngModel)]="taxForm.name" /></label>
+        <label class="field">Effective from <input type="date" [(ngModel)]="taxForm.effectiveFrom" /></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="taxForm.active" /> Active</span></label>
+        <label class="field" style="grid-column: span 2">Rules JSON
+          <textarea rows="6" [(ngModel)]="taxForm.rulesJson" placeholder='[{"hsn":"1001","rate":5,"cess":0}]'></textarea>
+        </label>
+      </div>
+      <div class="row-actions" style="margin-top:14px"><button class="primary" type="button" (click)="saveTaxSet()">Save</button><button type="button" (click)="taxForm = null">Cancel</button></div>
+    </div>
+  </div>
+}

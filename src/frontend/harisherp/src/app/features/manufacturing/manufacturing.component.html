@@ -1,0 +1,152 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Manufacturing</h2></div>
+    <div class="spacer"></div>
+    <button class="btn primary" type="button" (click)="tab === 'boms' ? (showBom = true) : (showWo = true)">{{ tab === 'boms' ? 'New BOM' : 'New work order' }}</button>
+  </div>
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab === 'boms'" (click)="tab = 'boms'">BOMs</button>
+    <button type="button" [class.active]="tab === 'work-orders'" (click)="tab = 'work-orders'">Work orders</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  @if (tab === 'boms') {
+    @if (showBom) {
+      <div class="card">
+        <h3>New bill of materials</h3>
+        <div class="grid">
+          <label class="field">Name <input [(ngModel)]="bomForm.name" /></label>
+          <label class="field">Finished product
+            <select [(ngModel)]="bomForm.productId"><option value="">—</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select>
+          </label>
+          <label class="field">Version <input [(ngModel)]="bomForm.version" /></label>
+          <label class="field" style="grid-column: span 2">Notes <input [(ngModel)]="bomForm.notes" /></label>
+        </div>
+        <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="createBom()">Create BOM</button><button type="button" (click)="showBom = false">Cancel</button></div>
+      </div>
+    }
+
+    <div class="grid">
+      <div class="card">
+        <h3>Bills of materials</h3>
+        <table>
+          <thead><tr><th>Name</th><th>Finished product</th><th>Version</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            @for (b of boms; track b.id) {
+              <tr>
+                <td><strong>{{ b.name }}</strong></td>
+                <td>{{ productName(b.productId) }}</td>
+                <td>{{ b.version }}</td>
+                <td><span class="badge" [class.ok]="b.active" [class.warn]="!b.active">{{ b.active ? 'active' : 'off' }}</span></td>
+                <td class="row-actions"><button type="button" (click)="openBom(b)">Components</button></td>
+              </tr>
+            } @empty { <tr><td colspan="5" class="muted">No BOMs yet.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+
+      @if (selectedBom) {
+        <div class="card">
+          <div class="page-head"><h3>{{ selectedBom.name }} components</h3><button class="btn spacer" type="button" (click)="showItem = true">Add component</button></div>
+          <table>
+            <thead><tr><th>Component</th><th class="num">Qty</th><th>UOM</th><th class="num">Scrap %</th></tr></thead>
+            <tbody>
+              @for (i of bomItems; track i.id) {
+                <tr><td>{{ productName(i.componentProductId) }}</td><td class="num">{{ i.qty }}</td><td>{{ i.uom }}</td><td class="num">{{ i.scrapPercent }}</td></tr>
+              } @empty { <tr><td colspan="4" class="muted">No components.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  @if (tab === 'work-orders') {
+    @if (showWo) {
+      <div class="card">
+        <h3>New work order</h3>
+        <div class="grid">
+          <label class="field">BOM
+            <select [(ngModel)]="woForm.bomId" (change)="woForm.productId = boms.find(b => b.id === woForm.bomId)?.productId || woForm.productId">
+              <option value="">—</option>@for (b of boms; track b.id) { <option [value]="b.id">{{ b.name }}</option> }
+            </select>
+          </label>
+          <label class="field">Finished product
+            <select [(ngModel)]="woForm.productId"><option value="">—</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select>
+          </label>
+          <label class="field">Planned qty <input type="number" step="0.001" [(ngModel)]="woForm.qtyPlanned" /></label>
+          <label class="field">Due date <input type="date" [(ngModel)]="woForm.dueDate" /></label>
+        </div>
+        <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="createWo()">Create work order</button><button type="button" (click)="showWo = false">Cancel</button></div>
+      </div>
+    }
+
+    <table>
+      <thead><tr><th>BOM</th><th>Product</th><th class="num">Planned</th><th class="num">Produced</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (w of workOrders; track w.id) {
+          <tr>
+            <td>{{ bomName(w.bomId) }}</td>
+            <td>{{ productName(w.productId) }}</td>
+            <td class="num">{{ w.qtyPlanned }}</td>
+            <td class="num">{{ w.qtyProduced }}</td>
+            <td><span class="badge" [class.ok]="w.status === 'completed'" [class.info]="w.status === 'released'">{{ w.status }}</span></td>
+            <td class="row-actions">
+              <button type="button" (click)="openOps(w)">Operations</button>
+              <button type="button" [disabled]="w.status === 'completed'" (click)="setWoStatus(w, w.status === 'released' ? 'in-progress' : 'released')">{{ w.status === 'in-progress' ? 'Pause' : 'Start' }}</button>
+              <button type="button" class="primary" [disabled]="w.status === 'completed'" (click)="completeWo(w)">Complete &amp; post</button>
+            </td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="muted">No work orders yet.</td></tr> }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (showItem && selectedBom) {
+  <div class="modal-backdrop" (click)="showItem = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Add component to {{ selectedBom.name }}</h3>
+      <div class="grid">
+        <label class="field">Component
+          <select [(ngModel)]="itemForm.componentProductId"><option value="">—</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select>
+        </label>
+        <label class="field">Qty <input type="number" step="0.001" [(ngModel)]="itemForm.qty" /></label>
+        <label class="field">UOM <input [(ngModel)]="itemForm.uom" /></label>
+        <label class="field">Scrap % <input type="number" step="0.01" [(ngModel)]="itemForm.scrapPercent" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px"><button class="primary" type="button" (click)="addBomItem()">Add</button><button type="button" (click)="showItem = false">Cancel</button></div>
+    </div>
+  </div>
+}
+
+@if (opTarget) {
+  <div class="modal-backdrop" (click)="opTarget = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Operations · {{ bomName(opTarget.bomId) }}</h3>
+      <div class="grid">
+        <label class="field">Name <input [(ngModel)]="opForm.name" /></label>
+        <label class="field">Sequence <input type="number" [(ngModel)]="opForm.sequence" /></label>
+        <label class="field">Planned minutes <input type="number" step="0.1" [(ngModel)]="opForm.minutesPlanned" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:10px"><button class="primary" type="button" (click)="addOperation()">Add operation</button></div>
+      <table style="margin-top:12px">
+        <thead><tr><th>#</th><th>Name</th><th>Status</th><th class="num">Planned</th><th class="num">Actual</th><th></th></tr></thead>
+        <tbody>
+          @for (o of operations; track o.id) {
+            <tr>
+              <td>{{ o.sequence }}</td><td>{{ o.name }}</td>
+              <td><span class="badge">{{ o.status }}</span></td>
+              <td class="num">{{ o.minutesPlanned }}</td><td class="num">{{ o.minutesActual }}</td>
+              <td class="row-actions"><button type="button" (click)="setOpStatus(o, 'running')">Start</button><button type="button" (click)="setOpStatus(o, 'done')">Done</button></td>
+            </tr>
+          } @empty { <tr><td colspan="6" class="muted">No operations.</td></tr> }
+        </tbody>
+      </table>
+      <div class="row-actions" style="margin-top:14px"><button type="button" (click)="opTarget = null">Close</button></div>
+    </div>
+  </div>
+}

@@ -1,0 +1,957 @@
+{
+  "cases": [
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "INV-1001",
+        "invoiceType": "tax-invoice",
+        "invoiceDate": "2026-04-05",
+        "clientName": "Acme Traders",
+        "total": 1180,
+        "taxableAmount": 1000,
+        "cgst": 90,
+        "sgst": 90,
+        "igst": 0,
+        "cess": 0,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 180
+      },
+      "expected": {
+        "refType": "invoice",
+        "narration": "Sales invoice INV-1001 to Acme Traders",
+        "lines": [
+          {
+            "account": "1130",
+            "debit": 1180,
+            "credit": 0
+          },
+          {
+            "account": "4110",
+            "debit": 0,
+            "credit": 1000
+          },
+          {
+            "account": "2120",
+            "debit": 0,
+            "credit": 90
+          },
+          {
+            "account": "2130",
+            "debit": 0,
+            "credit": 90
+          }
+        ],
+        "totalDebit": 1180,
+        "totalCredit": 1180
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "INV-1002",
+        "invoiceType": "tax-invoice",
+        "invoiceDate": "2026-04-12",
+        "clientName": "Northwind Foods",
+        "total": 5900,
+        "taxableAmount": 5000,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 900,
+        "cess": 0,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 900
+      },
+      "expected": {
+        "refType": "invoice",
+        "narration": "Sales invoice INV-1002 to Northwind Foods",
+        "lines": [
+          {
+            "account": "1130",
+            "debit": 5900,
+            "credit": 0
+          },
+          {
+            "account": "4120",
+            "debit": 0,
+            "credit": 5000
+          },
+          {
+            "account": "2140",
+            "debit": 0,
+            "credit": 900
+          }
+        ],
+        "totalDebit": 5900,
+        "totalCredit": 5900
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "INV-1003",
+        "invoiceType": "tax-invoice",
+        "invoiceDate": "2026-04-19",
+        "clientName": "Example Retail",
+        "total": 1124,
+        "taxableAmount": 1000,
+        "cgst": 50,
+        "sgst": 50,
+        "igst": 0,
+        "cess": 24,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 124
+      },
+      "expected": {
+        "refType": "invoice",
+        "narration": "Sales invoice INV-1003 to Example Retail",
+        "lines": [
+          {
+            "account": "1130",
+            "debit": 1124,
+            "credit": 0
+          },
+          {
+            "account": "4110",
+            "debit": 0,
+            "credit": 1000
+          },
+          {
+            "account": "2120",
+            "debit": 0,
+            "credit": 50
+          },
+          {
+            "account": "2130",
+            "debit": 0,
+            "credit": 50
+          },
+          {
+            "account": "2180",
+            "debit": 0,
+            "credit": 24
+          }
+        ],
+        "totalDebit": 1124,
+        "totalCredit": 1124
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "INV-1004",
+        "invoiceType": "tax-invoice",
+        "invoiceDate": "2026-04-26",
+        "clientName": "Bluebird Stores",
+        "total": 1050,
+        "taxableAmount": 1000,
+        "cgst": 25,
+        "sgst": 25,
+        "igst": 0,
+        "cess": 0,
+        "tdsAmount": 10,
+        "tcsAmount": 10,
+        "totalTaxAmount": 50
+      },
+      "expected": {
+        "refType": "invoice",
+        "narration": "Sales invoice INV-1004 to Bluebird Stores",
+        "lines": [
+          {
+            "account": "1130",
+            "debit": 1040,
+            "credit": 0
+          },
+          {
+            "account": "4110",
+            "debit": 0,
+            "credit": 990
+          },
+          {
+            "account": "2120",
+            "debit": 0,
+            "credit": 25
+          },
+          {
+            "account": "2130",
+            "debit": 0,
+            "credit": 25
+          },
+          {
+            "account": "1180",
+            "debit": 10,
+            "credit": 0
+          },
+          {
+            "account": "2160",
+            "debit": 0,
+            "credit": 10
+          }
+        ],
+        "totalDebit": 1050,
+        "totalCredit": 1050
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "INV-1005",
+        "invoiceType": "tax-invoice",
+        "invoiceDate": "2026-05-03",
+        "clientName": "Corner Mart",
+        "total": 1180,
+        "taxableAmount": 1000,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 0,
+        "cess": 0,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 180
+      },
+      "expected": {
+        "refType": "invoice",
+        "narration": "Sales invoice INV-1005 to Corner Mart",
+        "lines": [
+          {
+            "account": "1130",
+            "debit": 1180,
+            "credit": 0
+          },
+          {
+            "account": "4110",
+            "debit": 0,
+            "credit": 1000
+          },
+          {
+            "account": "2120",
+            "debit": 0,
+            "credit": 90
+          },
+          {
+            "account": "2130",
+            "debit": 0,
+            "credit": 90
+          }
+        ],
+        "totalDebit": 1180,
+        "totalCredit": 1180
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "INV-1006",
+        "invoiceType": "tax-invoice",
+        "invoiceDate": "2026-05-10",
+        "clientName": "Green Leaf Organics",
+        "total": 700,
+        "taxableAmount": 700,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 0,
+        "cess": 0,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 0
+      },
+      "expected": {
+        "refType": "invoice",
+        "narration": "Sales invoice INV-1006 to Green Leaf Organics",
+        "lines": [
+          {
+            "account": "1130",
+            "debit": 700,
+            "credit": 0
+          },
+          {
+            "account": "4110",
+            "debit": 0,
+            "credit": 700
+          }
+        ],
+        "totalDebit": 700,
+        "totalCredit": 700
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "CN-2001",
+        "invoiceType": "credit-note",
+        "invoiceDate": "2026-05-17",
+        "clientName": "Acme Traders",
+        "total": 590,
+        "taxableAmount": 500,
+        "cgst": 45,
+        "sgst": 45,
+        "igst": 0,
+        "cess": 0,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 90
+      },
+      "expected": {
+        "refType": "credit-note",
+        "narration": "Credit note CN-2001 — Acme Traders",
+        "lines": [
+          {
+            "account": "4200",
+            "debit": 500,
+            "credit": 0
+          },
+          {
+            "account": "2120",
+            "debit": 45,
+            "credit": 0
+          },
+          {
+            "account": "2130",
+            "debit": 45,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 590
+          }
+        ],
+        "totalDebit": 590,
+        "totalCredit": 590
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "CN-2002",
+        "invoiceType": "credit-note",
+        "invoiceDate": "2026-05-24",
+        "clientName": "Northwind Foods",
+        "total": 2360,
+        "taxableAmount": 2000,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 360,
+        "cess": 0,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 360
+      },
+      "expected": {
+        "refType": "credit-note",
+        "narration": "Credit note CN-2002 — Northwind Foods",
+        "lines": [
+          {
+            "account": "4200",
+            "debit": 2000,
+            "credit": 0
+          },
+          {
+            "account": "2140",
+            "debit": 360,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 2360
+          }
+        ],
+        "totalDebit": 2360,
+        "totalCredit": 2360
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "CN-2003",
+        "invoiceType": "credit-note",
+        "invoiceDate": "2026-05-31",
+        "clientName": "Corner Mart",
+        "total": 1180,
+        "taxableAmount": 1000,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 0,
+        "cess": 0,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 180
+      },
+      "expected": {
+        "refType": "credit-note",
+        "narration": "Credit note CN-2003 — Corner Mart",
+        "lines": [
+          {
+            "account": "4200",
+            "debit": 1000,
+            "credit": 0
+          },
+          {
+            "account": "2120",
+            "debit": 90,
+            "credit": 0
+          },
+          {
+            "account": "2130",
+            "debit": 90,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 1180
+          }
+        ],
+        "totalDebit": 1180,
+        "totalCredit": 1180
+      }
+    },
+    {
+      "kind": "invoice",
+      "input": {
+        "invoiceNumber": "CN-2004",
+        "invoiceType": "credit-note",
+        "invoiceDate": "2026-06-07",
+        "clientName": "Example Retail",
+        "total": 560,
+        "taxableAmount": 500,
+        "cgst": 25,
+        "sgst": 25,
+        "igst": 0,
+        "cess": 10,
+        "tdsAmount": 0,
+        "tcsAmount": 0,
+        "totalTaxAmount": 60
+      },
+      "expected": {
+        "refType": "credit-note",
+        "narration": "Credit note CN-2004 — Example Retail",
+        "lines": [
+          {
+            "account": "4200",
+            "debit": 500,
+            "credit": 0
+          },
+          {
+            "account": "2120",
+            "debit": 25,
+            "credit": 0
+          },
+          {
+            "account": "2130",
+            "debit": 25,
+            "credit": 0
+          },
+          {
+            "account": "2180",
+            "debit": 10,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 560
+          }
+        ],
+        "totalDebit": 560,
+        "totalCredit": 560
+      }
+    },
+    {
+      "kind": "purchase",
+      "input": {
+        "date": "2026-06-14",
+        "supplierName": "Example Supplies",
+        "invoiceNumber": "PUR-3001",
+        "totalAmount": 11800,
+        "totalTax": 1800,
+        "taxableAmount": 10000,
+        "interstate": false
+      },
+      "expected": {
+        "refType": "purchase",
+        "narration": "Purchase PUR-3001 from Example Supplies",
+        "lines": [
+          {
+            "account": "5210",
+            "debit": 10000,
+            "credit": 0
+          },
+          {
+            "account": "1150",
+            "debit": 900,
+            "credit": 0
+          },
+          {
+            "account": "1160",
+            "debit": 900,
+            "credit": 0
+          },
+          {
+            "account": "2110",
+            "debit": 0,
+            "credit": 11800
+          }
+        ],
+        "totalDebit": 11800,
+        "totalCredit": 11800
+      }
+    },
+    {
+      "kind": "purchase",
+      "input": {
+        "date": "2026-06-21",
+        "supplierName": "Metro Distributors",
+        "invoiceNumber": "PUR-3002",
+        "totalAmount": 5900,
+        "totalTax": 900,
+        "taxableAmount": 5000,
+        "interstate": true
+      },
+      "expected": {
+        "refType": "purchase",
+        "narration": "Purchase PUR-3002 from Metro Distributors",
+        "lines": [
+          {
+            "account": "5220",
+            "debit": 5000,
+            "credit": 0
+          },
+          {
+            "account": "1170",
+            "debit": 900,
+            "credit": 0
+          },
+          {
+            "account": "2110",
+            "debit": 0,
+            "credit": 5900
+          }
+        ],
+        "totalDebit": 5900,
+        "totalCredit": 5900
+      }
+    },
+    {
+      "kind": "purchase",
+      "input": {
+        "date": "2026-06-28",
+        "supplierName": "Local Vendors",
+        "invoiceNumber": "PUR-3003",
+        "totalAmount": 2360,
+        "totalTax": 360,
+        "taxableAmount": 0,
+        "interstate": false
+      },
+      "expected": {
+        "refType": "purchase",
+        "narration": "Purchase PUR-3003 from Local Vendors",
+        "lines": [
+          {
+            "account": "5210",
+            "debit": 2000,
+            "credit": 0
+          },
+          {
+            "account": "1150",
+            "debit": 180,
+            "credit": 0
+          },
+          {
+            "account": "1160",
+            "debit": 180,
+            "credit": 0
+          },
+          {
+            "account": "2110",
+            "debit": 0,
+            "credit": 2360
+          }
+        ],
+        "totalDebit": 2360,
+        "totalCredit": 2360
+      }
+    },
+    {
+      "kind": "expense",
+      "input": {
+        "date": "2026-07-05",
+        "category": "Shipping & Courier",
+        "description": "Local delivery",
+        "amount": 490,
+        "gstAmount": 0,
+        "paymentMode": "Cash",
+        "interstate": false
+      },
+      "expected": {
+        "refType": "expense",
+        "narration": "Shipping & Courier — Local delivery",
+        "lines": [
+          {
+            "account": "5990",
+            "debit": 490,
+            "credit": 0
+          },
+          {
+            "account": "1110",
+            "debit": 0,
+            "credit": 490
+          }
+        ],
+        "totalDebit": 490,
+        "totalCredit": 490
+      }
+    },
+    {
+      "kind": "expense",
+      "input": {
+        "date": "2026-07-12",
+        "category": "Internet",
+        "description": "Monthly broadband",
+        "amount": 1000,
+        "gstAmount": 180,
+        "paymentMode": "Bank Transfer",
+        "interstate": false
+      },
+      "expected": {
+        "refType": "expense",
+        "narration": "Internet — Monthly broadband",
+        "lines": [
+          {
+            "account": "5920",
+            "debit": 1000,
+            "credit": 0
+          },
+          {
+            "account": "1150",
+            "debit": 90,
+            "credit": 0
+          },
+          {
+            "account": "1160",
+            "debit": 90,
+            "credit": 0
+          },
+          {
+            "account": "1120",
+            "debit": 0,
+            "credit": 1180
+          }
+        ],
+        "totalDebit": 1180,
+        "totalCredit": 1180
+      }
+    },
+    {
+      "kind": "expense",
+      "input": {
+        "date": "2026-07-19",
+        "category": "Rent",
+        "description": "Warehouse rent",
+        "amount": 20000,
+        "gstAmount": 3600,
+        "paymentMode": "UPI",
+        "interstate": true
+      },
+      "expected": {
+        "refType": "expense",
+        "narration": "Rent — Warehouse rent",
+        "lines": [
+          {
+            "account": "5500",
+            "debit": 20000,
+            "credit": 0
+          },
+          {
+            "account": "1170",
+            "debit": 3600,
+            "credit": 0
+          },
+          {
+            "account": "1120",
+            "debit": 0,
+            "credit": 23600
+          }
+        ],
+        "totalDebit": 23600,
+        "totalCredit": 23600
+      }
+    },
+    {
+      "kind": "expense",
+      "input": {
+        "date": "2026-07-26",
+        "category": "Professional Fees",
+        "description": "Annual audit retainer",
+        "amount": 5000,
+        "gstAmount": 0,
+        "paymentMode": "Cheque",
+        "interstate": false
+      },
+      "expected": {
+        "refType": "expense",
+        "narration": "Professional Fees — Annual audit retainer",
+        "lines": [
+          {
+            "account": "5940",
+            "debit": 5000,
+            "credit": 0
+          },
+          {
+            "account": "1120",
+            "debit": 0,
+            "credit": 5000
+          }
+        ],
+        "totalDebit": 5000,
+        "totalCredit": 5000
+      }
+    },
+    {
+      "kind": "expense",
+      "input": {
+        "date": "2026-08-02",
+        "category": "Office Supplies",
+        "description": "Stationery order",
+        "amount": 2500,
+        "gstAmount": 450,
+        "paymentMode": "Card",
+        "interstate": true
+      },
+      "expected": {
+        "refType": "expense",
+        "narration": "Office Supplies — Stationery order",
+        "lines": [
+          {
+            "account": "5930",
+            "debit": 2500,
+            "credit": 0
+          },
+          {
+            "account": "1170",
+            "debit": 450,
+            "credit": 0
+          },
+          {
+            "account": "1120",
+            "debit": 0,
+            "credit": 2950
+          }
+        ],
+        "totalDebit": 2950,
+        "totalCredit": 2950
+      }
+    },
+    {
+      "kind": "expense",
+      "input": {
+        "date": "2026-08-09",
+        "category": "Custom Expense",
+        "description": "Miscellaneous packing",
+        "amount": 100,
+        "gstAmount": 18,
+        "paymentMode": "Cash",
+        "interstate": false
+      },
+      "expected": {
+        "refType": "expense",
+        "narration": "Custom Expense — Miscellaneous packing",
+        "lines": [
+          {
+            "account": "5990",
+            "debit": 100,
+            "credit": 0
+          },
+          {
+            "account": "1150",
+            "debit": 9,
+            "credit": 0
+          },
+          {
+            "account": "1160",
+            "debit": 9,
+            "credit": 0
+          },
+          {
+            "account": "1110",
+            "debit": 0,
+            "credit": 118
+          }
+        ],
+        "totalDebit": 118,
+        "totalCredit": 118
+      }
+    },
+    {
+      "kind": "receipt",
+      "input": {
+        "date": "2026-08-16",
+        "receiptNo": "RCPT-5001",
+        "clientName": "Acme Traders",
+        "amount": 1250,
+        "paymentMode": "cash"
+      },
+      "expected": {
+        "refType": "receipt",
+        "narration": "Receipt RCPT-5001 from Acme Traders",
+        "lines": [
+          {
+            "account": "1110",
+            "debit": 1250,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 1250
+          }
+        ],
+        "totalDebit": 1250,
+        "totalCredit": 1250
+      }
+    },
+    {
+      "kind": "receipt",
+      "input": {
+        "date": "2026-08-23",
+        "receiptNo": "RCPT-5002",
+        "clientName": "Northwind Foods",
+        "amount": 5900.50,
+        "paymentMode": "bank"
+      },
+      "expected": {
+        "refType": "receipt",
+        "narration": "Receipt RCPT-5002 from Northwind Foods",
+        "lines": [
+          {
+            "account": "1120",
+            "debit": 5900.50,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 5900.50
+          }
+        ],
+        "totalDebit": 5900.50,
+        "totalCredit": 5900.50
+      }
+    },
+    {
+      "kind": "receipt",
+      "input": {
+        "date": "2026-08-30",
+        "receiptNo": "RCPT-5003",
+        "clientName": "Example Retail",
+        "amount": 999.99,
+        "paymentMode": "upi"
+      },
+      "expected": {
+        "refType": "receipt",
+        "narration": "Receipt RCPT-5003 from Example Retail",
+        "lines": [
+          {
+            "account": "1120",
+            "debit": 999.99,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 999.99
+          }
+        ],
+        "totalDebit": 999.99,
+        "totalCredit": 999.99
+      }
+    },
+    {
+      "kind": "receipt",
+      "input": {
+        "date": "2026-09-06",
+        "receiptNo": "RCPT-5004",
+        "clientName": "Bluebird Stores",
+        "amount": 4500,
+        "paymentMode": "cheque"
+      },
+      "expected": {
+        "refType": "receipt",
+        "narration": "Receipt RCPT-5004 from Bluebird Stores",
+        "lines": [
+          {
+            "account": "1120",
+            "debit": 4500,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 4500
+          }
+        ],
+        "totalDebit": 4500,
+        "totalCredit": 4500
+      }
+    },
+    {
+      "kind": "receipt",
+      "input": {
+        "date": "2026-09-13",
+        "receiptNo": "RCPT-5005",
+        "clientName": "Corner Mart",
+        "amount": 700.25,
+        "paymentMode": "card"
+      },
+      "expected": {
+        "refType": "receipt",
+        "narration": "Receipt RCPT-5005 from Corner Mart",
+        "lines": [
+          {
+            "account": "1120",
+            "debit": 700.25,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 700.25
+          }
+        ],
+        "totalDebit": 700.25,
+        "totalCredit": 700.25
+      }
+    },
+    {
+      "kind": "receipt",
+      "input": {
+        "date": "2026-09-20",
+        "receiptNo": "RCPT-5006",
+        "clientName": "Green Leaf Organics",
+        "amount": 300,
+        "paymentMode": ""
+      },
+      "expected": {
+        "refType": "receipt",
+        "narration": "Receipt RCPT-5006 from Green Leaf Organics",
+        "lines": [
+          {
+            "account": "1110",
+            "debit": 300,
+            "credit": 0
+          },
+          {
+            "account": "1130",
+            "debit": 0,
+            "credit": 300
+          }
+        ],
+        "totalDebit": 300,
+        "totalCredit": 300
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+<div class="reports-page">
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="page-head">
+    <div><h2>Reports</h2></div>
+  </div>
+  <div class="list-toolbar report-filters">
+    <div class="list-filters">
+      <label class="field">Report
+        <select id="report-select" class="form-input" [value]="report" (change)="selectReport($any($event.target).value)">
+          <optgroup label="HR">
+            <option *ngFor="let r of hrReports" [value]="r.id">{{ r.label }}</option>
+          </optgroup>
+          <optgroup label="Payroll">
+            <option *ngFor="let r of payrollReports" [value]="r.id">{{ r.label }}</option>
+          </optgroup>
+        </select>
+      </label>
+      <ng-container *ngIf="!isPayroll">
+        <ng-container *ngIf="report === 'daily-attendance' || report === 'monthly-attendance' || report === 'joining-report'">
+          <label class="field">From <input type="date" class="form-input" [(ngModel)]="from" /></label>
+          <label class="field">To <input type="date" class="form-input" [(ngModel)]="to" /></label>
+        </ng-container>
+        <label class="field">Search <input type="text" class="form-input search" placeholder="Search?" [(ngModel)]="search" (ngModelChange)="refresh()" /></label>
+      </ng-container>
+      <ng-container *ngIf="isPayroll">
+        <ng-container *ngIf="report === 'payroll-report-register' || report === 'payroll-report-departments'">
+          <label class="field">From
+            <select class="form-input" [(ngModel)]="payrollFrom" (ngModelChange)="refresh()">
+              <option *ngFor="let m of months" [value]="m">{{ m }}</option>
+            </select>
+          </label>
+          <label class="field">To
+            <select class="form-input" [(ngModel)]="payrollTo" (ngModelChange)="refresh()">
+              <option *ngFor="let m of months" [value]="m">{{ m }}</option>
+            </select>
+          </label>
+        </ng-container>
+        <ng-container *ngIf="report === 'payroll-report-payments'">
+          <label class="field">Month
+            <select class="form-input" [(ngModel)]="payrollMonth" (ngModelChange)="refresh()">
+              <option *ngFor="let m of months" [value]="m">{{ m }}</option>
+            </select>
+          </label>
+        </ng-container>
+        <ng-container *ngIf="report === 'payroll-report-summary'">
+          <label class="field">Year <input type="number" class="form-input year" [(ngModel)]="year" (ngModelChange)="refresh()" /></label>
+        </ng-container>
+        <ng-container *ngIf="report === 'payroll-report-audit'">
+          <label class="field">From <input type="date" class="form-input" [(ngModel)]="auditFrom" /></label>
+          <label class="field">To <input type="date" class="form-input" [(ngModel)]="auditTo" /></label>
+          <label class="field">Resource
+            <select class="form-input" [(ngModel)]="resource">
+              <option value="">All payroll resources</option>
+              <option value="payroll-runs">payroll-runs</option>
+              <option value="payroll-periods">payroll-periods</option>
+              <option value="payslips">payslips</option>
+              <option value="salary-payments">salary-payments</option>
+              <option value="advances">advances</option>
+              <option value="salary-structures">salary-structures</option>
+              <option value="statutory-rules">statutory-rules</option>
+              <option value="employees">employees</option>
+              <option value="attendance-locks">attendance-locks</option>
+            </select>
+          </label>
+        </ng-container>
+        <button type="button" class="btn" (click)="refresh()">Refresh</button>
+      </ng-container>
+      <button type="button" class="btn primary" (click)="refresh()" [disabled]="loading">{{ loading ? 'Running...' : 'Run' }}</button>
+      <button type="button" class="btn" (click)="exportCsv()">Export CSV</button>
+    </div>
+  </div>
+
+  <h3>{{ title }}</h3>
+
+  <p *ngIf="loading" class="muted">Loading report...</p>
+
+  <div *ngIf="!loading && report === 'payroll-report-summary' && summary" class="summary-grid">
+    <div class="card">
+      <strong>Year to Date ({{ summary.year }})</strong>
+      <div>Months paid: <b>{{ summary.ytd.months }}</b></div>
+      <div>Gross: <b>{{ rows[0]['Gross'] }}</b></div>
+      <div>Deductions: <b>{{ rows[0]['Deductions'] }}</b></div>
+      <div>Net: <b>{{ rows[0]['Net'] }}</b></div>
+    </div>
+    <div class="card">
+      <strong>Financial Year ({{ summary.financialYear }})</strong>
+      <div>Months paid: <b>{{ summary.financialYearTotal.months }}</b></div>
+      <div>Gross: <b>{{ rows[1]['Gross'] }}</b></div>
+      <div>Deductions: <b>{{ rows[1]['Deductions'] }}</b></div>
+      <div>Net: <b>{{ rows[1]['Net'] }}</b></div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !(report === 'payroll-report-summary' && summary)" class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th *ngFor="let col of cols">{{ col }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="rows.length === 0">
+          <td [attr.colspan]="cols.length || 1" class="muted empty">No data found for this report.</td>
+        </tr>
+        <tr *ngFor="let row of rows">
+          <td *ngFor="let col of cols">{{ row[col] }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading" class="muted count">{{ rows.length }} record{{ rows.length === 1 ? '' : 's' }} found</div>
+</div>

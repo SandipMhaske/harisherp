@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="HarishERP.AuthServer.Api/HarishERP.AuthServer.Api.csproj" />
+  <Project Path="HarishERP.AuthServer.Tests/HarishERP.AuthServer.Tests.csproj" />
+</Solution>

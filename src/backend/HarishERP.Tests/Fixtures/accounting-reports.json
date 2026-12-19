@@ -1,0 +1,3003 @@
+{
+  "source": "synthetic",
+  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "entries": [
+    {
+      "legacyId": "je_00001",
+      "date": "2026-04-01",
+      "ref": "opening_2026-04-01",
+      "refType": "opening",
+      "narration": "Opening balances as of 2026-04-01",
+      "totalDebit": 850000,
+      "totalCredit": 850000,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 500000,
+          "credit": 0
+        },
+        {
+          "account": "1140",
+          "debit": 150000,
+          "credit": 0
+        },
+        {
+          "account": "1210",
+          "debit": 200000,
+          "credit": 0
+        },
+        {
+          "account": "3100",
+          "debit": 0,
+          "credit": 600000
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 250000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00002",
+      "date": "2026-04-04",
+      "ref": "bill-INV-1000",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1000 to Acme Traders",
+      "totalDebit": 886,
+      "totalCredit": 886.00,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 886,
+          "credit": 0
+        },
+        {
+          "account": "4110",
+          "debit": 0,
+          "credit": 786.04
+        },
+        {
+          "account": "2120",
+          "debit": 0,
+          "credit": 8.73
+        },
+        {
+          "account": "2130",
+          "debit": 0,
+          "credit": 8.73
+        },
+        {
+          "account": "2180",
+          "debit": 0,
+          "credit": 82.5
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00003",
+      "date": "2026-04-09",
+      "ref": "00000000-0000-0000-0000-000000001002",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3000 from Supplier 01 Pvt Ltd",
+      "totalDebit": 4480,
+      "totalCredit": 4480,
+      "lines": [
+        {
+          "account": "5220",
+          "debit": 4000,
+          "credit": 0
+        },
+        {
+          "account": "1170",
+          "debit": 480,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 4480
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00004",
+      "date": "2026-04-13",
+      "ref": "purpay_001",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 01 Pvt Ltd for purchase PUR-3000",
+      "totalDebit": 2240,
+      "totalCredit": 2240,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 2240,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2240
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00005",
+      "date": "2026-04-03",
+      "ref": "00000000-0000-0000-0000-000000001005",
+      "refType": "expense",
+      "narration": "Salary — Staff salary",
+      "totalDebit": 25000,
+      "totalCredit": 25000,
+      "lines": [
+        {
+          "account": "5400",
+          "debit": 25000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 25000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00006",
+      "date": "2026-04-11",
+      "ref": "00000000-0000-0000-0000-000000001007",
+      "refType": "expense",
+      "narration": "Office Supplies — Monthly office supplies",
+      "totalDebit": 1770.00,
+      "totalCredit": 1770.00,
+      "lines": [
+        {
+          "account": "5930",
+          "debit": 1500,
+          "credit": 0
+        },
+        {
+          "account": "1170",
+          "debit": 270.00,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 1770.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00007",
+      "date": "2026-04-29",
+      "ref": "00000000-0000-0000-0000-000000001009",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00008",
+      "date": "2026-04-16",
+      "ref": "00000000-0000-0000-0000-000000001011",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6000 from Acme Traders",
+      "totalDebit": 5000,
+      "totalCredit": 5000,
+      "lines": [
+        {
+          "account": "1110",
+          "debit": 5000,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 5000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00009",
+      "date": "2026-04-23",
+      "ref": "00000000-0000-0000-0000-000000001013",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6001 from Example Retail",
+      "totalDebit": 2500.50,
+      "totalCredit": 2500.50,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 2500.50,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 2500.50
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00010",
+      "date": "2026-05-04",
+      "ref": "bill-INV-1003",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1003 to Northwind Foods",
+      "totalDebit": 1522.05,
+      "totalCredit": 1522.05,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 1522.05,
+          "credit": 0
+        },
+        {
+          "account": "4120",
+          "debit": 0,
+          "credit": 1411.75
+        },
+        {
+          "account": "2140",
+          "debit": 0,
+          "credit": 110.3
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00011",
+      "date": "2026-05-07",
+      "ref": "bill-CN-2001",
+      "refType": "credit-note",
+      "narration": "Credit note CN-2001 — Northwind Foods",
+      "totalDebit": 487.0,
+      "totalCredit": 487,
+      "lines": [
+        {
+          "account": "4200",
+          "debit": 434.8,
+          "credit": 0
+        },
+        {
+          "account": "2120",
+          "debit": 26.1,
+          "credit": 0
+        },
+        {
+          "account": "2130",
+          "debit": 26.1,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 487
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00012",
+      "date": "2026-05-09",
+      "ref": "00000000-0000-0000-0000-000000001017",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3001 from Supplier 02 Pvt Ltd",
+      "totalDebit": 5044.50,
+      "totalCredit": 5044.5,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 4275,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 384.75,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 384.75,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 5044.5
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00013",
+      "date": "2026-05-13",
+      "ref": "purpay_002",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 02 Pvt Ltd for purchase PUR-3001",
+      "totalDebit": 2522.25,
+      "totalCredit": 2522.25,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 2522.25,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 2522.25
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00014",
+      "date": "2026-05-03",
+      "ref": "00000000-0000-0000-0000-000000001020",
+      "refType": "expense",
+      "narration": "Rent — Office rent",
+      "totalDebit": 18000,
+      "totalCredit": 18000,
+      "lines": [
+        {
+          "account": "5500",
+          "debit": 18000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 18000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00015",
+      "date": "2026-05-11",
+      "ref": "00000000-0000-0000-0000-000000001022",
+      "refType": "expense",
+      "narration": "Travel — Monthly travel",
+      "totalDebit": 1775,
+      "totalCredit": 1775,
+      "lines": [
+        {
+          "account": "5700",
+          "debit": 1775,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 1775
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00016",
+      "date": "2026-05-29",
+      "ref": "00000000-0000-0000-0000-000000001024",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00017",
+      "date": "2026-05-16",
+      "ref": "00000000-0000-0000-0000-000000001026",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6002 from Northwind Foods",
+      "totalDebit": 5325,
+      "totalCredit": 5325,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 5325,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 5325
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00018",
+      "date": "2026-05-23",
+      "ref": "00000000-0000-0000-0000-000000001028",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6003 from Bluebird Stores",
+      "totalDebit": 2650.75,
+      "totalCredit": 2650.75,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 2650.75,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 2650.75
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00019",
+      "date": "2026-06-04",
+      "ref": "bill-INV-1006",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1006 to Example Retail",
+      "totalDebit": 2322,
+      "totalCredit": 2322.0,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 2322,
+          "credit": 0
+        },
+        {
+          "account": "4110",
+          "debit": 0,
+          "credit": 2004.6
+        },
+        {
+          "account": "2120",
+          "debit": 0,
+          "credit": 158.7
+        },
+        {
+          "account": "2130",
+          "debit": 0,
+          "credit": 158.7
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00020",
+      "date": "2026-06-09",
+      "ref": "00000000-0000-0000-0000-000000001031",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3002 from Supplier 03 Pvt Ltd",
+      "totalDebit": 5096,
+      "totalCredit": 5096,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 4550,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 273,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 273,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 5096
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00021",
+      "date": "2026-06-13",
+      "ref": "purpay_003",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 03 Pvt Ltd for purchase PUR-3002",
+      "totalDebit": 2548,
+      "totalCredit": 2548,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 2548,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2548
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00022",
+      "date": "2026-06-03",
+      "ref": "00000000-0000-0000-0000-000000001034",
+      "refType": "expense",
+      "narration": "Salary — Staff salary",
+      "totalDebit": 25000,
+      "totalCredit": 25000,
+      "lines": [
+        {
+          "account": "5400",
+          "debit": 25000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 25000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00023",
+      "date": "2026-06-11",
+      "ref": "00000000-0000-0000-0000-000000001036",
+      "refType": "expense",
+      "narration": "Marketing — Monthly marketing",
+      "totalDebit": 2419.00,
+      "totalCredit": 2419.00,
+      "lines": [
+        {
+          "account": "5970",
+          "debit": 2050,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 184.50,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 184.50,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2419.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00024",
+      "date": "2026-06-29",
+      "ref": "00000000-0000-0000-0000-000000001038",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00025",
+      "date": "2026-06-16",
+      "ref": "00000000-0000-0000-0000-000000001040",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6004 from Example Retail",
+      "totalDebit": 5650,
+      "totalCredit": 5650,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 5650,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 5650
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00026",
+      "date": "2026-06-23",
+      "ref": "00000000-0000-0000-0000-000000001042",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6005 from Corner Mart",
+      "totalDebit": 2801.00,
+      "totalCredit": 2801.00,
+      "lines": [
+        {
+          "account": "1110",
+          "debit": 2801.00,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 2801.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00027",
+      "date": "2026-07-04",
+      "ref": "bill-INV-1009",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1009 to Bluebird Stores",
+      "totalDebit": 2490.38,
+      "totalCredit": 2490.38,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 2490.38,
+          "credit": 0
+        },
+        {
+          "account": "4120",
+          "debit": 0,
+          "credit": 2136
+        },
+        {
+          "account": "2140",
+          "debit": 0,
+          "credit": 354.38
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00028",
+      "date": "2026-07-09",
+      "ref": "00000000-0000-0000-0000-000000001045",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3003 from Supplier 04 Pvt Ltd",
+      "totalDebit": 5693.5,
+      "totalCredit": 5693.5,
+      "lines": [
+        {
+          "account": "5220",
+          "debit": 4825,
+          "credit": 0
+        },
+        {
+          "account": "1170",
+          "debit": 868.5,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 5693.5
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00029",
+      "date": "2026-07-13",
+      "ref": "purpay_004",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 04 Pvt Ltd for purchase PUR-3003",
+      "totalDebit": 2846.75,
+      "totalCredit": 2846.75,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 2846.75,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 2846.75
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00030",
+      "date": "2026-07-03",
+      "ref": "00000000-0000-0000-0000-000000001048",
+      "refType": "expense",
+      "narration": "Rent — Office rent",
+      "totalDebit": 18000,
+      "totalCredit": 18000,
+      "lines": [
+        {
+          "account": "5500",
+          "debit": 18000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 18000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00031",
+      "date": "2026-07-11",
+      "ref": "00000000-0000-0000-0000-000000001050",
+      "refType": "expense",
+      "narration": "Internet — Monthly internet",
+      "totalDebit": 2325,
+      "totalCredit": 2325,
+      "lines": [
+        {
+          "account": "5920",
+          "debit": 2325,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 2325
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00032",
+      "date": "2026-07-29",
+      "ref": "00000000-0000-0000-0000-000000001052",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00033",
+      "date": "2026-07-16",
+      "ref": "00000000-0000-0000-0000-000000001054",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6006 from Bluebird Stores",
+      "totalDebit": 5975,
+      "totalCredit": 5975,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 5975,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 5975
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00034",
+      "date": "2026-07-23",
+      "ref": "00000000-0000-0000-0000-000000001056",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6007 from Acme Traders",
+      "totalDebit": 2951.25,
+      "totalCredit": 2951.25,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 2951.25,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 2951.25
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00035",
+      "date": "2026-08-04",
+      "ref": "bill-INV-1012",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1012 to Corner Mart",
+      "totalDebit": 3454,
+      "totalCredit": 3454.00,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 3454,
+          "credit": 0
+        },
+        {
+          "account": "4110",
+          "debit": 0,
+          "credit": 2761.05
+        },
+        {
+          "account": "2120",
+          "debit": 0,
+          "credit": 346.47
+        },
+        {
+          "account": "2130",
+          "debit": 0,
+          "credit": 346.48
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00036",
+      "date": "2026-08-07",
+      "ref": "bill-CN-2004",
+      "refType": "credit-note",
+      "narration": "Credit note CN-2004 — Corner Mart",
+      "totalDebit": 538.0,
+      "totalCredit": 538,
+      "lines": [
+        {
+          "account": "4200",
+          "debit": 480.4,
+          "credit": 0
+        },
+        {
+          "account": "2140",
+          "debit": 57.6,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 538
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00037",
+      "date": "2026-08-09",
+      "ref": "00000000-0000-0000-0000-000000001060",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3004 from Supplier 05 Pvt Ltd",
+      "totalDebit": 5712,
+      "totalCredit": 5712,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 5100,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 306,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 306,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 5712
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00038",
+      "date": "2026-08-13",
+      "ref": "purpay_005",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 05 Pvt Ltd for purchase PUR-3004",
+      "totalDebit": 2856,
+      "totalCredit": 2856,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 2856,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2856
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00039",
+      "date": "2026-08-03",
+      "ref": "00000000-0000-0000-0000-000000001063",
+      "refType": "expense",
+      "narration": "Salary — Staff salary",
+      "totalDebit": 25000,
+      "totalCredit": 25000,
+      "lines": [
+        {
+          "account": "5400",
+          "debit": 25000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 25000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00040",
+      "date": "2026-08-11",
+      "ref": "00000000-0000-0000-0000-000000001065",
+      "refType": "expense",
+      "narration": "Utilities — Monthly utilities",
+      "totalDebit": 3068.00,
+      "totalCredit": 3068.00,
+      "lines": [
+        {
+          "account": "5910",
+          "debit": 2600,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 234.00,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 234.00,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 3068.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00041",
+      "date": "2026-08-29",
+      "ref": "00000000-0000-0000-0000-000000001067",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00042",
+      "date": "2026-08-16",
+      "ref": "00000000-0000-0000-0000-000000001069",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6008 from Corner Mart",
+      "totalDebit": 6300,
+      "totalCredit": 6300,
+      "lines": [
+        {
+          "account": "1110",
+          "debit": 6300,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 6300
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00043",
+      "date": "2026-08-23",
+      "ref": "00000000-0000-0000-0000-000000001071",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6009 from Northwind Foods",
+      "totalDebit": 3101.50,
+      "totalCredit": 3101.50,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 3101.50,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 3101.50
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00044",
+      "date": "2026-09-04",
+      "ref": "bill-INV-1015",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1015 to Acme Traders",
+      "totalDebit": 1375.77,
+      "totalCredit": 1375.77,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 1375.77,
+          "credit": 0
+        },
+        {
+          "account": "4120",
+          "debit": 0,
+          "credit": 1310.34
+        },
+        {
+          "account": "2140",
+          "debit": 0,
+          "credit": 65.43
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00045",
+      "date": "2026-09-09",
+      "ref": "00000000-0000-0000-0000-000000001074",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3005 from Supplier 06 Pvt Ltd",
+      "totalDebit": 6342.50,
+      "totalCredit": 6342.5,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 5375,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 483.75,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 483.75,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 6342.5
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00046",
+      "date": "2026-09-13",
+      "ref": "purpay_006",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 06 Pvt Ltd for purchase PUR-3005",
+      "totalDebit": 3171.25,
+      "totalCredit": 3171.25,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 3171.25,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 3171.25
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00047",
+      "date": "2026-09-03",
+      "ref": "00000000-0000-0000-0000-000000001077",
+      "refType": "expense",
+      "narration": "Rent — Office rent",
+      "totalDebit": 18000,
+      "totalCredit": 18000,
+      "lines": [
+        {
+          "account": "5500",
+          "debit": 18000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 18000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00048",
+      "date": "2026-09-11",
+      "ref": "00000000-0000-0000-0000-000000001079",
+      "refType": "expense",
+      "narration": "Professional Fees — Monthly professional fees",
+      "totalDebit": 2875,
+      "totalCredit": 2875,
+      "lines": [
+        {
+          "account": "5940",
+          "debit": 2875,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2875
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00049",
+      "date": "2026-09-29",
+      "ref": "00000000-0000-0000-0000-000000001081",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00050",
+      "date": "2026-09-16",
+      "ref": "00000000-0000-0000-0000-000000001083",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6010 from Acme Traders",
+      "totalDebit": 6625,
+      "totalCredit": 6625,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 6625,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 6625
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00051",
+      "date": "2026-09-23",
+      "ref": "00000000-0000-0000-0000-000000001085",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6011 from Example Retail",
+      "totalDebit": 3251.75,
+      "totalCredit": 3251.75,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 3251.75,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 3251.75
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00052",
+      "date": "2026-10-04",
+      "ref": "bill-INV-1018",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1018 to Northwind Foods",
+      "totalDebit": 1737,
+      "totalCredit": 1737.00,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 1737,
+          "credit": 0
+        },
+        {
+          "account": "4110",
+          "debit": 0,
+          "credit": 1483.04
+        },
+        {
+          "account": "2120",
+          "debit": 0,
+          "credit": 49.35
+        },
+        {
+          "account": "2130",
+          "debit": 0,
+          "credit": 49.36
+        },
+        {
+          "account": "2180",
+          "debit": 0,
+          "credit": 155.25
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00053",
+      "date": "2026-10-09",
+      "ref": "00000000-0000-0000-0000-000000001088",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3006 from Supplier 07 Pvt Ltd",
+      "totalDebit": 6328,
+      "totalCredit": 6328,
+      "lines": [
+        {
+          "account": "5220",
+          "debit": 5650,
+          "credit": 0
+        },
+        {
+          "account": "1170",
+          "debit": 678,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 6328
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00054",
+      "date": "2026-10-13",
+      "ref": "purpay_007",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 07 Pvt Ltd for purchase PUR-3006",
+      "totalDebit": 3164,
+      "totalCredit": 3164,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 3164,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 3164
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00055",
+      "date": "2026-10-03",
+      "ref": "00000000-0000-0000-0000-000000001091",
+      "refType": "expense",
+      "narration": "Salary — Staff salary",
+      "totalDebit": 25000,
+      "totalCredit": 25000,
+      "lines": [
+        {
+          "account": "5400",
+          "debit": 25000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 25000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00056",
+      "date": "2026-10-11",
+      "ref": "00000000-0000-0000-0000-000000001093",
+      "refType": "expense",
+      "narration": "Office Supplies — Monthly office supplies",
+      "totalDebit": 3717.00,
+      "totalCredit": 3717.00,
+      "lines": [
+        {
+          "account": "5930",
+          "debit": 3150,
+          "credit": 0
+        },
+        {
+          "account": "1170",
+          "debit": 567.00,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 3717.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00057",
+      "date": "2026-10-29",
+      "ref": "00000000-0000-0000-0000-000000001095",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00058",
+      "date": "2026-10-16",
+      "ref": "00000000-0000-0000-0000-000000001097",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6012 from Northwind Foods",
+      "totalDebit": 6950,
+      "totalCredit": 6950,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 6950,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 6950
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00059",
+      "date": "2026-10-23",
+      "ref": "00000000-0000-0000-0000-000000001099",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6013 from Bluebird Stores",
+      "totalDebit": 3402.00,
+      "totalCredit": 3402.00,
+      "lines": [
+        {
+          "account": "1110",
+          "debit": 3402.00,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 3402.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00060",
+      "date": "2026-11-04",
+      "ref": "bill-INV-1021",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1021 to Example Retail",
+      "totalDebit": 2490.4,
+      "totalCredit": 2490.4,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 2490.4,
+          "credit": 0
+        },
+        {
+          "account": "4120",
+          "debit": 0,
+          "credit": 2167.5
+        },
+        {
+          "account": "2140",
+          "debit": 0,
+          "credit": 322.9
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00061",
+      "date": "2026-11-07",
+      "ref": "bill-CN-2007",
+      "refType": "credit-note",
+      "narration": "Credit note CN-2007 — Example Retail",
+      "totalDebit": 588.0,
+      "totalCredit": 588,
+      "lines": [
+        {
+          "account": "4200",
+          "debit": 525,
+          "credit": 0
+        },
+        {
+          "account": "2120",
+          "debit": 31.5,
+          "credit": 0
+        },
+        {
+          "account": "2130",
+          "debit": 31.5,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 588
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00062",
+      "date": "2026-11-09",
+      "ref": "00000000-0000-0000-0000-000000001103",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3007 from Supplier 08 Pvt Ltd",
+      "totalDebit": 6991.50,
+      "totalCredit": 6991.5,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 5925,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 533.25,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 533.25,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 6991.5
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00063",
+      "date": "2026-11-13",
+      "ref": "purpay_008",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 08 Pvt Ltd for purchase PUR-3007",
+      "totalDebit": 3495.75,
+      "totalCredit": 3495.75,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 3495.75,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 3495.75
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00064",
+      "date": "2026-11-03",
+      "ref": "00000000-0000-0000-0000-000000001106",
+      "refType": "expense",
+      "narration": "Rent — Office rent",
+      "totalDebit": 18000,
+      "totalCredit": 18000,
+      "lines": [
+        {
+          "account": "5500",
+          "debit": 18000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 18000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00065",
+      "date": "2026-11-11",
+      "ref": "00000000-0000-0000-0000-000000001108",
+      "refType": "expense",
+      "narration": "Travel — Monthly travel",
+      "totalDebit": 3425,
+      "totalCredit": 3425,
+      "lines": [
+        {
+          "account": "5700",
+          "debit": 3425,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 3425
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00066",
+      "date": "2026-11-29",
+      "ref": "00000000-0000-0000-0000-000000001110",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00067",
+      "date": "2026-11-16",
+      "ref": "00000000-0000-0000-0000-000000001112",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6014 from Example Retail",
+      "totalDebit": 7275,
+      "totalCredit": 7275,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 7275,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 7275
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00068",
+      "date": "2026-11-23",
+      "ref": "00000000-0000-0000-0000-000000001114",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6015 from Corner Mart",
+      "totalDebit": 3552.25,
+      "totalCredit": 3552.25,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 3552.25,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 3552.25
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00069",
+      "date": "2026-12-04",
+      "ref": "bill-INV-1024",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1024 to Bluebird Stores",
+      "totalDebit": 3273,
+      "totalCredit": 3273.00,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 3273,
+          "credit": 0
+        },
+        {
+          "account": "4110",
+          "debit": 0,
+          "credit": 2866.87
+        },
+        {
+          "account": "2120",
+          "debit": 0,
+          "credit": 203.06
+        },
+        {
+          "account": "2130",
+          "debit": 0,
+          "credit": 203.07
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00070",
+      "date": "2026-12-09",
+      "ref": "00000000-0000-0000-0000-000000001117",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3008 from Supplier 09 Pvt Ltd",
+      "totalDebit": 6944,
+      "totalCredit": 6944,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 6200,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 372,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 372,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 6944
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00071",
+      "date": "2026-12-13",
+      "ref": "purpay_009",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 09 Pvt Ltd for purchase PUR-3008",
+      "totalDebit": 3472,
+      "totalCredit": 3472,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 3472,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 3472
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00072",
+      "date": "2026-12-03",
+      "ref": "00000000-0000-0000-0000-000000001120",
+      "refType": "expense",
+      "narration": "Salary — Staff salary",
+      "totalDebit": 25000,
+      "totalCredit": 25000,
+      "lines": [
+        {
+          "account": "5400",
+          "debit": 25000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 25000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00073",
+      "date": "2026-12-11",
+      "ref": "00000000-0000-0000-0000-000000001122",
+      "refType": "expense",
+      "narration": "Marketing — Monthly marketing",
+      "totalDebit": 4366.00,
+      "totalCredit": 4366.00,
+      "lines": [
+        {
+          "account": "5970",
+          "debit": 3700,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 333.00,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 333.00,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 4366.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00074",
+      "date": "2026-12-29",
+      "ref": "00000000-0000-0000-0000-000000001124",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00075",
+      "date": "2026-12-16",
+      "ref": "00000000-0000-0000-0000-000000001126",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6016 from Bluebird Stores",
+      "totalDebit": 7600,
+      "totalCredit": 7600,
+      "lines": [
+        {
+          "account": "1110",
+          "debit": 7600,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 7600
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00076",
+      "date": "2026-12-23",
+      "ref": "00000000-0000-0000-0000-000000001128",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6017 from Acme Traders",
+      "totalDebit": 3702.50,
+      "totalCredit": 3702.50,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 3702.50,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 3702.50
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00077",
+      "date": "2027-01-04",
+      "ref": "bill-INV-1027",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1027 to Corner Mart",
+      "totalDebit": 3821.29,
+      "totalCredit": 3821.29,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 3821.29,
+          "credit": 0
+        },
+        {
+          "account": "4120",
+          "debit": 0,
+          "credit": 3023.25
+        },
+        {
+          "account": "2140",
+          "debit": 0,
+          "credit": 798.04
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00078",
+      "date": "2027-01-09",
+      "ref": "00000000-0000-0000-0000-000000001131",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3009 from Supplier 10 Pvt Ltd",
+      "totalDebit": 7640.5,
+      "totalCredit": 7640.5,
+      "lines": [
+        {
+          "account": "5220",
+          "debit": 6475,
+          "credit": 0
+        },
+        {
+          "account": "1170",
+          "debit": 1165.5,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 7640.5
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00079",
+      "date": "2027-01-13",
+      "ref": "purpay_010",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 10 Pvt Ltd for purchase PUR-3009",
+      "totalDebit": 3820.25,
+      "totalCredit": 3820.25,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 3820.25,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 3820.25
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00080",
+      "date": "2027-01-03",
+      "ref": "00000000-0000-0000-0000-000000001134",
+      "refType": "expense",
+      "narration": "Rent — Office rent",
+      "totalDebit": 18000,
+      "totalCredit": 18000,
+      "lines": [
+        {
+          "account": "5500",
+          "debit": 18000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 18000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00081",
+      "date": "2027-01-11",
+      "ref": "00000000-0000-0000-0000-000000001136",
+      "refType": "expense",
+      "narration": "Internet — Monthly internet",
+      "totalDebit": 3975,
+      "totalCredit": 3975,
+      "lines": [
+        {
+          "account": "5920",
+          "debit": 3975,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 3975
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00082",
+      "date": "2027-01-29",
+      "ref": "00000000-0000-0000-0000-000000001138",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00083",
+      "date": "2027-01-16",
+      "ref": "00000000-0000-0000-0000-000000001140",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6018 from Corner Mart",
+      "totalDebit": 7925,
+      "totalCredit": 7925,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 7925,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 7925
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00084",
+      "date": "2027-01-23",
+      "ref": "00000000-0000-0000-0000-000000001142",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6019 from Northwind Foods",
+      "totalDebit": 3852.75,
+      "totalCredit": 3852.75,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 3852.75,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 3852.75
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00085",
+      "date": "2027-02-04",
+      "ref": "bill-INV-1030",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1030 to Acme Traders",
+      "totalDebit": 1378,
+      "totalCredit": 1378.00,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 1378,
+          "credit": 0
+        },
+        {
+          "account": "4110",
+          "debit": 0,
+          "credit": 1325.68
+        },
+        {
+          "account": "2120",
+          "debit": 0,
+          "credit": 26.16
+        },
+        {
+          "account": "2130",
+          "debit": 0,
+          "credit": 26.16
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00086",
+      "date": "2027-02-07",
+      "ref": "bill-CN-2010",
+      "refType": "credit-note",
+      "narration": "Credit note CN-2010 — Acme Traders",
+      "totalDebit": 638.0,
+      "totalCredit": 638,
+      "lines": [
+        {
+          "account": "4200",
+          "debit": 569.6,
+          "credit": 0
+        },
+        {
+          "account": "2140",
+          "debit": 68.4,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 638
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00087",
+      "date": "2027-02-09",
+      "ref": "00000000-0000-0000-0000-000000001146",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3010 from Supplier 11 Pvt Ltd",
+      "totalDebit": 7560,
+      "totalCredit": 7560,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 6750,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 405,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 405,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 7560
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00088",
+      "date": "2027-02-13",
+      "ref": "purpay_011",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 11 Pvt Ltd for purchase PUR-3010",
+      "totalDebit": 3780,
+      "totalCredit": 3780,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 3780,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 3780
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00089",
+      "date": "2027-02-03",
+      "ref": "00000000-0000-0000-0000-000000001149",
+      "refType": "expense",
+      "narration": "Salary — Staff salary",
+      "totalDebit": 25000,
+      "totalCredit": 25000,
+      "lines": [
+        {
+          "account": "5400",
+          "debit": 25000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 25000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00090",
+      "date": "2027-02-11",
+      "ref": "00000000-0000-0000-0000-000000001151",
+      "refType": "expense",
+      "narration": "Utilities — Monthly utilities",
+      "totalDebit": 5015.00,
+      "totalCredit": 5015.00,
+      "lines": [
+        {
+          "account": "5910",
+          "debit": 4250,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 382.50,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 382.50,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 5015.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00091",
+      "date": "2027-03-01",
+      "ref": "00000000-0000-0000-0000-000000001153",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00092",
+      "date": "2027-02-16",
+      "ref": "00000000-0000-0000-0000-000000001155",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6020 from Acme Traders",
+      "totalDebit": 8250,
+      "totalCredit": 8250,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 8250,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 8250
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00093",
+      "date": "2027-02-23",
+      "ref": "00000000-0000-0000-0000-000000001157",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6021 from Example Retail",
+      "totalDebit": 4003.00,
+      "totalCredit": 4003.00,
+      "lines": [
+        {
+          "account": "1110",
+          "debit": 4003.00,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 4003.00
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00094",
+      "date": "2027-03-04",
+      "ref": "bill-INV-1033",
+      "refType": "invoice",
+      "narration": "Sales invoice INV-1033 to Northwind Foods",
+      "totalDebit": 2352.7,
+      "totalCredit": 2352.7,
+      "lines": [
+        {
+          "account": "1130",
+          "debit": 2352.7,
+          "credit": 0
+        },
+        {
+          "account": "4120",
+          "debit": 0,
+          "credit": 2157
+        },
+        {
+          "account": "2140",
+          "debit": 0,
+          "credit": 195.7
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00095",
+      "date": "2027-03-09",
+      "ref": "00000000-0000-0000-0000-000000001160",
+      "refType": "purchase",
+      "narration": "Purchase PUR-3011 from Supplier 12 Pvt Ltd",
+      "totalDebit": 8289.50,
+      "totalCredit": 8289.5,
+      "lines": [
+        {
+          "account": "5210",
+          "debit": 7025,
+          "credit": 0
+        },
+        {
+          "account": "1150",
+          "debit": 632.25,
+          "credit": 0
+        },
+        {
+          "account": "1160",
+          "debit": 632.25,
+          "credit": 0
+        },
+        {
+          "account": "2110",
+          "debit": 0,
+          "credit": 8289.5
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00096",
+      "date": "2027-03-13",
+      "ref": "purpay_012",
+      "refType": "purchase-payment",
+      "narration": "Payment to Supplier 12 Pvt Ltd for purchase PUR-3011",
+      "totalDebit": 4144.75,
+      "totalCredit": 4144.75,
+      "lines": [
+        {
+          "account": "2110",
+          "debit": 4144.75,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 4144.75
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00097",
+      "date": "2027-03-03",
+      "ref": "00000000-0000-0000-0000-000000001163",
+      "refType": "expense",
+      "narration": "Rent — Office rent",
+      "totalDebit": 18000,
+      "totalCredit": 18000,
+      "lines": [
+        {
+          "account": "5500",
+          "debit": 18000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 18000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00098",
+      "date": "2027-03-11",
+      "ref": "00000000-0000-0000-0000-000000001165",
+      "refType": "expense",
+      "narration": "Professional Fees — Monthly professional fees",
+      "totalDebit": 4525,
+      "totalCredit": 4525,
+      "lines": [
+        {
+          "account": "5940",
+          "debit": 4525,
+          "credit": 0
+        },
+        {
+          "account": "1110",
+          "debit": 0,
+          "credit": 4525
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00099",
+      "date": "2027-03-29",
+      "ref": "00000000-0000-0000-0000-000000001167",
+      "refType": "expense",
+      "narration": "Depreciation — Monthly depreciation",
+      "totalDebit": 2000,
+      "totalCredit": 2000,
+      "lines": [
+        {
+          "account": "5800",
+          "debit": 2000,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00100",
+      "date": "2027-03-16",
+      "ref": "00000000-0000-0000-0000-000000001169",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6022 from Northwind Foods",
+      "totalDebit": 8575,
+      "totalCredit": 8575,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 8575,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 8575
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00101",
+      "date": "2027-03-23",
+      "ref": "00000000-0000-0000-0000-000000001171",
+      "refType": "receipt",
+      "narration": "Receipt RCPT-6023 from Bluebird Stores",
+      "totalDebit": 4153.25,
+      "totalCredit": 4153.25,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 4153.25,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 4153.25
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00102",
+      "date": "2026-05-05",
+      "ref": "00000000-0000-0000-0000-000000001173",
+      "refType": "expense",
+      "narration": "Asset Purchase — Office laptop",
+      "totalDebit": 53100,
+      "totalCredit": 53100,
+      "lines": [
+        {
+          "account": "1220",
+          "debit": 45000,
+          "credit": 0
+        },
+        {
+          "account": "1170",
+          "debit": 8100,
+          "credit": 0
+        },
+        {
+          "account": "1120",
+          "debit": 0,
+          "credit": 53100
+        }
+      ]
+    },
+    {
+      "legacyId": "je_00103",
+      "date": "2026-05-20",
+      "ref": "pay_00000000-0000-0000-0000-000000009001_2500_2026-05-20",
+      "refType": "receipt",
+      "narration": "Payment received INV-1000 from Acme Traders via bank",
+      "totalDebit": 2500,
+      "totalCredit": 2500,
+      "lines": [
+        {
+          "account": "1120",
+          "debit": 2500,
+          "credit": 0
+        },
+        {
+          "account": "1130",
+          "debit": 0,
+          "credit": 2500
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "trialBalance": {
+      "rows": [
+        {
+          "code": "1110",
+          "name": "Cash in Hand",
+          "type": "asset",
+          "debit": 0,
+          "credit": 10374.00
+        },
+        {
+          "code": "1120",
+          "name": "Bank Accounts",
+          "type": "asset",
+          "debit": 221830.50,
+          "credit": 0
+        },
+        {
+          "code": "1130",
+          "name": "Sundry Debtors",
+          "type": "asset",
+          "debit": 0,
+          "credit": 99020.91
+        },
+        {
+          "code": "1140",
+          "name": "Inventory",
+          "type": "asset",
+          "debit": 150000,
+          "credit": 0
+        },
+        {
+          "code": "1150",
+          "name": "Input CGST",
+          "type": "asset",
+          "debit": 4524.00,
+          "credit": 0
+        },
+        {
+          "code": "1160",
+          "name": "Input SGST",
+          "type": "asset",
+          "debit": 4524.00,
+          "credit": 0
+        },
+        {
+          "code": "1170",
+          "name": "Input IGST",
+          "type": "asset",
+          "debit": 12129.00,
+          "credit": 0
+        },
+        {
+          "code": "1210",
+          "name": "Furniture & Fixtures",
+          "type": "asset",
+          "debit": 200000,
+          "credit": 0
+        },
+        {
+          "code": "1220",
+          "name": "Computer & Equipment",
+          "type": "asset",
+          "debit": 45000,
+          "credit": 0
+        },
+        {
+          "code": "2110",
+          "name": "Sundry Creditors",
+          "type": "liability",
+          "debit": 0,
+          "credit": 288061.00
+        },
+        {
+          "code": "2120",
+          "name": "Output CGST",
+          "type": "liability",
+          "debit": 0,
+          "credit": 734.87
+        },
+        {
+          "code": "2130",
+          "name": "Output SGST",
+          "type": "liability",
+          "debit": 0,
+          "credit": 734.90
+        },
+        {
+          "code": "2140",
+          "name": "Output IGST",
+          "type": "liability",
+          "debit": 0,
+          "credit": 1720.75
+        },
+        {
+          "code": "2180",
+          "name": "Other Current Liabilities",
+          "type": "liability",
+          "debit": 0,
+          "credit": 237.75
+        },
+        {
+          "code": "3100",
+          "name": "Owner's Capital",
+          "type": "equity",
+          "debit": 0,
+          "credit": 600000
+        },
+        {
+          "code": "4110",
+          "name": "Sales — Local",
+          "type": "income",
+          "debit": 0,
+          "credit": 11227.28
+        },
+        {
+          "code": "4120",
+          "name": "Sales — Interstate",
+          "type": "income",
+          "debit": 0,
+          "credit": 12205.84
+        },
+        {
+          "code": "4200",
+          "name": "Sales Returns",
+          "type": "income",
+          "debit": 2009.8,
+          "credit": 0
+        },
+        {
+          "code": "5210",
+          "name": "Purchases — Local",
+          "type": "expense",
+          "debit": 45200,
+          "credit": 0
+        },
+        {
+          "code": "5220",
+          "name": "Purchases — Interstate",
+          "type": "expense",
+          "debit": 20950,
+          "credit": 0
+        },
+        {
+          "code": "5400",
+          "name": "Salary Expense",
+          "type": "expense",
+          "debit": 150000,
+          "credit": 0
+        },
+        {
+          "code": "5500",
+          "name": "Rent Expense",
+          "type": "expense",
+          "debit": 108000,
+          "credit": 0
+        },
+        {
+          "code": "5700",
+          "name": "Travel Expense",
+          "type": "expense",
+          "debit": 5200,
+          "credit": 0
+        },
+        {
+          "code": "5800",
+          "name": "Depreciation",
+          "type": "expense",
+          "debit": 24000,
+          "credit": 0
+        },
+        {
+          "code": "5910",
+          "name": "Electricity",
+          "type": "expense",
+          "debit": 6850,
+          "credit": 0
+        },
+        {
+          "code": "5920",
+          "name": "Telephone & Internet",
+          "type": "expense",
+          "debit": 6300,
+          "credit": 0
+        },
+        {
+          "code": "5930",
+          "name": "Printing & Stationery",
+          "type": "expense",
+          "debit": 4650,
+          "credit": 0
+        },
+        {
+          "code": "5940",
+          "name": "Professional Fees",
+          "type": "expense",
+          "debit": 7400,
+          "credit": 0
+        },
+        {
+          "code": "5970",
+          "name": "Marketing & Advertising",
+          "type": "expense",
+          "debit": 5750,
+          "credit": 0
+        }
+      ],
+      "totalDebit": 1024317.30,
+      "totalCredit": 1024317.30
+    },
+    "profitLoss": {
+      "income": [
+        {
+          "code": "4110",
+          "name": "Sales — Local",
+          "amount": 11227.28
+        },
+        {
+          "code": "4120",
+          "name": "Sales — Interstate",
+          "amount": 12205.84
+        },
+        {
+          "code": "4200",
+          "name": "Sales Returns",
+          "amount": -2009.8
+        }
+      ],
+      "expenses": [
+        {
+          "code": "5210",
+          "name": "Purchases — Local",
+          "amount": -45200
+        },
+        {
+          "code": "5220",
+          "name": "Purchases — Interstate",
+          "amount": -20950
+        },
+        {
+          "code": "5400",
+          "name": "Salary Expense",
+          "amount": -150000
+        },
+        {
+          "code": "5500",
+          "name": "Rent Expense",
+          "amount": -108000
+        },
+        {
+          "code": "5700",
+          "name": "Travel Expense",
+          "amount": -5200
+        },
+        {
+          "code": "5800",
+          "name": "Depreciation",
+          "amount": -24000
+        },
+        {
+          "code": "5910",
+          "name": "Electricity",
+          "amount": -6850
+        },
+        {
+          "code": "5920",
+          "name": "Telephone & Internet",
+          "amount": -6300
+        },
+        {
+          "code": "5930",
+          "name": "Printing & Stationery",
+          "amount": -4650
+        },
+        {
+          "code": "5940",
+          "name": "Professional Fees",
+          "amount": -7400
+        },
+        {
+          "code": "5970",
+          "name": "Marketing & Advertising",
+          "amount": -5750
+        }
+      ],
+      "totalIncome": 21423.32,
+      "totalExpenses": -384300,
+      "netProfit": 405723.32
+    },
+    "balanceSheet": {
+      "assets": {
+        "current": [
+          {
+            "code": "1110",
+            "name": "Cash in Hand",
+            "amount": -10374.00
+          },
+          {
+            "code": "1120",
+            "name": "Bank Accounts",
+            "amount": 221830.50
+          },
+          {
+            "code": "1130",
+            "name": "Sundry Debtors",
+            "amount": -99020.91
+          },
+          {
+            "code": "1140",
+            "name": "Inventory",
+            "amount": 150000
+          },
+          {
+            "code": "1150",
+            "name": "Input CGST",
+            "amount": 4524.00
+          },
+          {
+            "code": "1160",
+            "name": "Input SGST",
+            "amount": 4524.00
+          },
+          {
+            "code": "1170",
+            "name": "Input IGST",
+            "amount": 12129.00
+          }
+        ],
+        "fixed": [
+          {
+            "code": "1210",
+            "name": "Furniture & Fixtures",
+            "amount": 200000
+          },
+          {
+            "code": "1220",
+            "name": "Computer & Equipment",
+            "amount": 45000
+          }
+        ],
+        "totalCurrent": 283612.59,
+        "totalFixed": 245000,
+        "total": 528612.59
+      },
+      "liabilities": {
+        "current": [
+          {
+            "code": "2110",
+            "name": "Sundry Creditors",
+            "amount": 288061.00
+          },
+          {
+            "code": "2120",
+            "name": "Output CGST",
+            "amount": 734.87
+          },
+          {
+            "code": "2130",
+            "name": "Output SGST",
+            "amount": 734.90
+          },
+          {
+            "code": "2140",
+            "name": "Output IGST",
+            "amount": 1720.75
+          },
+          {
+            "code": "2180",
+            "name": "Other Current Liabilities",
+            "amount": 237.75
+          }
+        ],
+        "totalCurrent": 291489.27,
+        "total": 291489.27
+      },
+      "equity": {
+        "items": [
+          {
+            "code": "3100",
+            "name": "Owner's Capital",
+            "amount": 600000
+          }
+        ],
+        "total": 600000
+      }
+    },
+    "ledgerBalances": {
+      "1120": {
+        "debit": 594766.50,
+        "credit": 372936.00,
+        "balance": 221830.50
+      },
+      "1140": {
+        "debit": 150000,
+        "credit": 0,
+        "balance": 150000
+      },
+      "1210": {
+        "debit": 200000,
+        "credit": 0,
+        "balance": 200000
+      },
+      "3100": {
+        "debit": 0,
+        "credit": 600000,
+        "balance": 600000
+      },
+      "2110": {
+        "debit": 38061.00,
+        "credit": 326122.0,
+        "balance": 288061.00
+      },
+      "1130": {
+        "debit": 27102.59,
+        "credit": 126123.50,
+        "balance": -99020.91
+      },
+      "4110": {
+        "debit": 0,
+        "credit": 11227.28,
+        "balance": 11227.28
+      },
+      "2120": {
+        "debit": 57.6,
+        "credit": 792.47,
+        "balance": 734.87
+      },
+      "2130": {
+        "debit": 57.6,
+        "credit": 792.50,
+        "balance": 734.90
+      },
+      "2180": {
+        "debit": 0,
+        "credit": 237.75,
+        "balance": 237.75
+      },
+      "5220": {
+        "debit": 20950,
+        "credit": 0,
+        "balance": 20950
+      },
+      "1170": {
+        "debit": 12129.00,
+        "credit": 0,
+        "balance": 12129.00
+      },
+      "5400": {
+        "debit": 150000,
+        "credit": 0,
+        "balance": 150000
+      },
+      "5930": {
+        "debit": 4650,
+        "credit": 0,
+        "balance": 4650
+      },
+      "1110": {
+        "debit": 29106.00,
+        "credit": 39480.00,
+        "balance": -10374.00
+      },
+      "5800": {
+        "debit": 24000,
+        "credit": 0,
+        "balance": 24000
+      },
+      "4120": {
+        "debit": 0,
+        "credit": 12205.84,
+        "balance": 12205.84
+      },
+      "2140": {
+        "debit": 126.0,
+        "credit": 1846.75,
+        "balance": 1720.75
+      },
+      "4200": {
+        "debit": 2009.8,
+        "credit": 0,
+        "balance": -2009.8
+      },
+      "5210": {
+        "debit": 45200,
+        "credit": 0,
+        "balance": 45200
+      },
+      "1150": {
+        "debit": 4524.00,
+        "credit": 0,
+        "balance": 4524.00
+      },
+      "1160": {
+        "debit": 4524.00,
+        "credit": 0,
+        "balance": 4524.00
+      },
+      "5500": {
+        "debit": 108000,
+        "credit": 0,
+        "balance": 108000
+      },
+      "5700": {
+        "debit": 5200,
+        "credit": 0,
+        "balance": 5200
+      },
+      "5970": {
+        "debit": 5750,
+        "credit": 0,
+        "balance": 5750
+      },
+      "5920": {
+        "debit": 6300,
+        "credit": 0,
+        "balance": 6300
+      },
+      "5910": {
+        "debit": 6850,
+        "credit": 0,
+        "balance": 6850
+      },
+      "5940": {
+        "debit": 7400,
+        "credit": 0,
+        "balance": 7400
+      },
+      "1220": {
+        "debit": 45000,
+        "credit": 0,
+        "balance": 45000
+      }
+    }
+  }
+}

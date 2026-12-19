@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      MSSQL_SA_PASSWORD: ${HARISHERP_SA_PASSWORD:?Set HARISHERP_SA_PASSWORD before running compose}
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - harishsql_data:/var/opt/mssql
+    healthcheck:
+      test: [ "CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U SA -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  harisherp-api:
+    build:
+      context: .
+      dockerfile: src/backend/HarishERP.Api/Dockerfile
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=HarishERP;User=SA;Password=${HARISHERP_SA_PASSWORD:?Set HARISHERP_SA_PASSWORD before running compose};TrustServerCertificate=True;"
+      Jwt__Key: ${HARISHERP_JWT_KEY:?Set HARISHERP_JWT_KEY before running compose}
+      AuthServer__Issuer: ${HARISHERP_AUTH_ISSUER:?Set HARISHERP_AUTH_ISSUER (public AuthServer URL) before running compose}
+      Cors__AllowedOrigins__0: ${HARISHERP_APP_ORIGIN:?Set HARISHERP_APP_ORIGIN (public SPA origin) before running compose}
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "5100:8080"
+    restart: unless-stopped
+
+volumes:
+  harishsql_data:

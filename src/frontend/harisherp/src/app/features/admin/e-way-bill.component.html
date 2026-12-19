@@ -1,0 +1,71 @@
+<div class="page">
+  <div class="page-head"><div><h2>E-Invoice &amp; E-Way Bill</h2></div></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+    <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="field">Invoice
+        <select [(ngModel)]="invoiceId" (change)="load()"><option value="">Select invoice</option>@for (i of invoices; track i.id) { <option [value]="i.id">{{ i.invoiceNumber }} ? {{ i.clientName }}</option> }</select>
+      </label>
+      <button type="button" class="btn" (click)="load()" [disabled]="!invoiceId">Load</button>
+    </div>
+  </div>
+
+  @if (invoice) {
+    <div class="grid">
+      <div class="card">
+        <h3>E-invoice</h3>
+        <p class="muted">Status: <strong>{{ invoice.eInvoiceStatus || 'not generated' }}</strong></p>
+        @if (invoice.eInvoiceIrn) { <p class="muted">IRN: <code>{{ invoice.eInvoiceIrn }}</code></p> }
+        @if (invoice.eInvoiceAckNo) { <p class="muted">Ack: {{ invoice.eInvoiceAckNo }} · {{ invoice.eInvoiceAckAt | date:'dd MMM yyyy HH:mm' }}</p> }
+        @if (invoice.eInvoiceQrPayload) { <pre style="overflow:auto">{{ invoice.eInvoiceQrPayload }}</pre> }
+        <div class="row-actions">
+          <button class="primary" type="button" (click)="generateEInvoice()">Generate IRN</button>
+          <button type="button" class="danger" (click)="cancelEInvoice()">Cancel e-invoice</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>E-way bill</h3>
+        <p class="muted">Status: <strong>{{ invoice.eWayBillStatus || 'not generated' }}</strong></p>
+        @if (invoice.eWayBillNo) { <p class="muted">Number: <code>{{ invoice.eWayBillNo }}</code></p> }
+        @if (invoice.eWayBillValidUpto) { <p class="muted">Valid until: {{ invoice.eWayBillValidUpto | date:'dd MMM yyyy' }}</p> }
+        <div class="list-toolbar">
+          <div class="list-filters">
+            <label class="field">Extend days <input type="number" min="1" max="30" [(ngModel)]="extendDays" /></label>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="primary" type="button" (click)="generateEway()">Generate e-way</button>
+          <button type="button" (click)="extendEway()">Extend</button>
+          <button type="button" class="danger" (click)="cancelEway()">Cancel e-way</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Transport details</h3>
+      <div class="grid">
+        <label class="field">Transporter name <input [(ngModel)]="transport.transporterName" /></label>
+        <label class="field">Transporter GSTIN/ID <input [(ngModel)]="transport.transporterId" /></label>
+        <label class="field">Vehicle number <input [(ngModel)]="transport.vehicleNo" /></label>
+        <label class="field">Vehicle type <input [(ngModel)]="transport.vehicleType" /></label>
+        <label class="field">Distance km <input type="number" step="0.1" [(ngModel)]="transport.distanceKm" /></label>
+        <label class="field">From place <input [(ngModel)]="transport.fromPlace" /></label>
+        <label class="field">To place <input [(ngModel)]="transport.toPlace" /></label>
+        <label class="field" style="grid-column: span 2">Notes <input [(ngModel)]="transport.notes" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="saveTransport()">Save transport</button></div>
+      @if (invoice.transportPayloadJson) { <pre style="margin-top:12px;overflow:auto">{{ invoice.transportPayloadJson }}</pre> }
+    </div>
+
+    <div class="card">
+      <h3>Cancel reason</h3>
+      <label class="field">Reason <input [(ngModel)]="cancelReason" placeholder="Wrong details, buyer rejected…" /></label>
+      <p class="muted">Used by both e-invoice and e-way cancel buttons above.</p>
+    </div>
+
+    <div class="card"><h3>Invoice snapshot</h3><pre style="overflow:auto;max-height:50vh">{{ invoice | json }}</pre></div>
+  }
+</div>

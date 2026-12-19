@@ -1,0 +1,15 @@
+<div class="page">
+  <div class="page-head"><h2>UPI QR</h2><span class="muted">GET /api/upi/uri · GET /api/upi/qr</span></div>
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card">
+    <div class="grid">
+      <label class="field">UPI ID <input [(ngModel)]="upiId" placeholder="name@bank" /></label>
+      <label class="field">Name <input [(ngModel)]="name" /></label>
+      <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="amount" /></label>
+      <label class="field">Note <input [(ngModel)]="note" /></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="build()">Generate</button></div>
+  </div>
+  @if (uri) { <div class="card"><h3>URI</h3><code style="word-break:break-all">{{ uri }}</code></div> }
+  @if (qrUrl) { <div class="card"><h3>QR</h3><img [src]="qrUrl" alt="UPI QR" style="max-width:320px;border:1px solid var(--line);border-radius:8px" /></div> }
+</div>

@@ -1,0 +1,51 @@
+<div class="page">
+  <div class="page-head">
+    <h2>Attendance Locks</h2>
+    <a class="btn spacer" routerLink="/hr">Back to HR</a>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="card">
+    <h3>Lock an attendance period</h3>
+    <p class="muted">Locked periods stop attendance edits for the selected employee (or all employees) while payroll is processed.</p>
+    <div class="tabs" style="border:0;margin-bottom:12px">
+      <button type="button" [class.active]="mode === 'month'" (click)="mode = 'month'">Whole month</button>
+      <button type="button" [class.active]="mode === 'range'" (click)="mode = 'range'">Custom range</button>
+    </div>
+    <form class="grid" (ngSubmit)="create()">
+      <label class="field">Employee
+        <select name="employee" [(ngModel)]="form.employeeId">
+          <option value="">All employees</option>
+          @for (e of employees; track e.id) { <option [value]="e.id">{{ e.name }}</option> }
+        </select>
+      </label>
+      @if (mode === 'month') {
+        <label class="field">Month <input name="month" type="month" [(ngModel)]="form.month" /></label>
+      } @else {
+        <label class="field">From <input name="from" type="date" [(ngModel)]="form.fromDate" /></label>
+        <label class="field">To <input name="to" type="date" [(ngModel)]="form.toDate" /></label>
+      }
+      <label class="field">Reason <input name="reason" [(ngModel)]="form.reason" /></label>
+      <div class="field"><span>&nbsp;</span><button class="primary" type="submit">Lock period</button></div>
+    </form>
+  </div>
+
+  <table>
+    <thead><tr><th>Employee</th><th>From</th><th>To</th><th>Reason</th><th></th></tr></thead>
+    <tbody>
+      @for (l of locks; track l.id) {
+        <tr>
+          <td>{{ employeeName(l.employeeId) }}</td>
+          <td>{{ l.fromDate | date:'dd MMM yyyy' }}</td>
+          <td>{{ l.toDate | date:'dd MMM yyyy' }}</td>
+          <td>{{ l.reason || '—' }}</td>
+          <td><button type="button" class="danger" (click)="remove(l)">Unlock</button></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">No attendance locks.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

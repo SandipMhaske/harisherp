@@ -1,0 +1,87 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h2>All Items</h2>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn primary" routerLink="/products/new">+ New</a>
+  </div>
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Products" [value]="rows.length" hint="In catalog" />
+    <app-kpi-card label="Low stock" [value]="lowStockCount" hint="At or below reorder" [tone]="lowStockCount ? 'warn' : 'default'" />
+    <app-kpi-card label="Out of stock" [value]="outOfStockCount" hint="Zero on hand" [tone]="outOfStockCount ? 'bad' : 'default'" />
+    <app-kpi-card label="Expiry tracked" [value]="expiryTrackedCount" hint="Batch/expiry enabled" />
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="search-field">
+        <span class="search-icon" aria-hidden="true">&#9906;</span>
+        <input type="search" [(ngModel)]="search" placeholder="Search in Items" aria-label="Search products" />
+      </label>
+    </div>
+    <span class="muted">{{ filtered.length }} of {{ rows.length }}</span>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Name</th><th>HSN</th><th class="num">Rate</th><th class="num">Tax %</th><th class="num">Stock</th><th>Unit</th><th>Expiry</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (p of filtered; track p.id) {
+        <tr>
+          <td data-label="Name"><strong>{{ p.name }}</strong>@if (p.description) { <div class="muted">{{ p.description }}</div> }</td>
+          <td data-label="HSN">{{ p.hsn || '—' }}</td>
+          <td class="num" data-label="Rate">{{ (p.rate || p.sellingPrice) | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="num" data-label="Tax %">{{ p.taxPercent }}%</td>
+          <td class="num" data-label="Stock"><span class="badge" [class.ok]="stockClass(p) === 'ok'" [class.warn]="stockClass(p) === 'warn'" [class.bad]="stockClass(p) === 'bad'">{{ p.stock }}</span></td>
+          <td data-label="Unit">{{ p.unit || '—' }}</td>
+          <td data-label="Expiry">{{ p.expiryTracking === 'batch' ? 'Batch (' + p.shelfLifeDays + 'd)' : 'No' }}</td>
+          <td class="row-actions" data-label="Actions">
+            <button type="button" (click)="startEdit(p)">Edit</button>
+            <button type="button" class="danger" (click)="remove(p)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">No products found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (editing) {
+  <div class="modal-backdrop" (click)="editing = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Edit product</h3>
+      <div class="grid">
+        <label class="field">Name <input [(ngModel)]="editing.name" /></label>
+        <label class="field">HSN <input [(ngModel)]="editing.hsn" /></label>
+        <label class="field">Purchase price <input type="number" step="0.01" [(ngModel)]="editing.purchasePrice" /></label>
+        <label class="field">Selling price <input type="number" step="0.01" [(ngModel)]="editing.sellingPrice" /></label>
+        <label class="field">Rate <input type="number" step="0.01" [(ngModel)]="editing.rate" /></label>
+        <label class="field">Tax % <input type="number" step="0.01" [(ngModel)]="editing.taxPercent" /></label>
+        <label class="field">Unit <input [(ngModel)]="editing.unit" /></label>
+        <label class="field">Stock <input type="number" step="0.01" [(ngModel)]="editing.stock" /></label>
+        <label class="field">Reorder level <input type="number" step="0.01" [(ngModel)]="editing.minStock" /></label>
+        <label class="field">Expiry tracking
+          <select [(ngModel)]="editing.expiryTracking">
+            <option value="none">None</option>
+            <option value="batch">Batch level</option>
+          </select>
+        </label>
+        <label class="field">Shelf life (days) <input type="number" min="0" [(ngModel)]="editing.shelfLifeDays" /></label>
+        <label class="field">Warning days <input type="number" min="0" [(ngModel)]="editing.warningDays" /></label>
+        <label class="field">Min saleable days <input type="number" min="0" [(ngModel)]="editing.minSaleableDays" /></label>
+        <label class="field" style="grid-column: span 2">Description <input [(ngModel)]="editing.description" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" (click)="saveEdit()">Save</button>
+        <button type="button" (click)="editing = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

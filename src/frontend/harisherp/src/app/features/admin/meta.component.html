@@ -1,0 +1,26 @@
+<div class="page">
+  <div class="page-head"><h2>Meta &amp; counters</h2><span class="muted">GET/POST /api/meta/{{ '{' }}key{{ '}' }} · POST /increment</span></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card">
+    <div class="grid">
+      <label class="field">Key
+        <input [(ngModel)]="key" list="meta-keys" placeholder="invoiceNumberSettings, counter_INV…" />
+        <datalist id="meta-keys">
+          @for (k of knownKeys; track k) { <option [value]="k"></option> }
+          @for (k of counters; track k) { <option [value]="k"></option> }
+        </datalist>
+      </label>
+      <label class="field">Value <input [(ngModel)]="value" /></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px">
+      <button type="button" (click)="get()" [disabled]="!key">Get</button>
+      <button class="primary" type="button" (click)="set()" [disabled]="!key">Set</button>
+      <button type="button" (click)="increment()" [disabled]="!key">Increment</button>
+    </div>
+  </div>
+  <div class="card"><h3>Result</h3><pre>{{ result | json }}</pre></div>
+  <div class="card"><h3>Invoice number counters</h3>
+    <div class="row-actions">@for (c of counters; track c) { <button type="button" (click)="key=c; get()">{{ c }}</button> }</div>
+  </div>
+</div>

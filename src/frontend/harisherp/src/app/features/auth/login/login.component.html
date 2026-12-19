@@ -1,0 +1,59 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <header class="login-header">
+      <div class="login-mark" aria-hidden="true">H</div>
+      <div>
+        <h1 id="login-title">HarishERP</h1>
+        <p>Business workspace</p>
+      </div>
+    </header>
+
+    <form (ngSubmit)="submit()" class="login-form">
+      <h2>{{ signup ? 'Create account' : 'Welcome back' }}</h2>
+      <p class="login-sub">{{ signup ? 'First-time setup for a new workspace.' : 'Sign in to continue.' }}</p>
+
+      <label class="field">Company code
+        <input [(ngModel)]="tenant" name="tenant" placeholder="If provided" autocomplete="organization" />
+      </label>
+
+      @if (signup) {
+        <label class="field">Full name
+          <input [(ngModel)]="name" name="name" autocomplete="name" />
+        </label>
+        <label class="field">Email
+          <input [(ngModel)]="email" name="email" type="email" placeholder="Optional (recommended)" autocomplete="email" />
+        </label>
+      }
+
+      <label class="field">Username
+        <input [(ngModel)]="username" name="username" placeholder="Username" required autocomplete="username" />
+      </label>
+
+      <label class="field">Password
+        <input [(ngModel)]="password" name="password" type="password" placeholder="Password" required autocomplete="current-password" />
+      </label>
+
+      @if (!signup && twoFactorRequired) {
+        <label class="field">Authentication code
+          <input [(ngModel)]="code" name="code" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" />
+        </label>
+      }
+
+      <button type="submit" class="primary login-submit">{{ signup ? 'Create account' : 'Sign in' }}</button>
+      @if (!signup) {
+        <button type="button" class="secondary login-submit" style="margin-top:8px" (click)="loginSso()">Sign in with SSO (OpenIddict)</button>
+      }
+    </form>
+
+    @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+    @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+    @if (canSetup || signup) {
+      <p class="login-switch">
+        <a href="#" (click)="$event.preventDefault(); signup = !signup; error=''; message='';">
+          {{ signup ? 'Back to sign in' : 'First-time setup? Create account' }}
+        </a>
+      </p>
+    }
+  </section>
+</main>

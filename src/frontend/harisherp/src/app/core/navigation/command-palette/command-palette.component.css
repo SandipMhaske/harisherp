@@ -1,0 +1,112 @@
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: rgba(15, 23, 42, .42);
+  backdrop-filter: blur(2px);
+}
+
+.palette {
+  width: min(620px, 100%);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+  overflow: hidden;
+}
+
+.palette-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 1rem;
+}
+
+.palette-input:focus { outline: none; }
+
+.palette-list {
+  margin: 0;
+  padding: 6px;
+  max-height: 52vh;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.palette-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.palette-list li.active,
+.palette-list li:hover { background: #eff6ff; }
+
+.palette-list .label { font-weight: 600; font-size: .9rem; }
+
+.palette-list .meta {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.palette-list .meta em {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #64748b;
+  background: #f1f5f9;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.palette-list .meta,
+.palette-list .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.palette-list .empty { color: var(--muted); font-size: .84rem; cursor: default; }
+.palette-list .empty:hover { background: transparent; }
+
+.palette-foot {
+  display: flex;
+  gap: 14px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .72rem;
+  background: #f8fafc;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 16px;
+  margin-right: 3px;
+  padding: 1px 5px;
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: .68rem;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .palette-backdrop { padding-top: 8vh; }
+  .palette-list .meta em { display: none; }
+  .palette-foot { display: none; }
+}

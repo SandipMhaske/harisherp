@@ -1,0 +1,68 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ist/
+[Oo]ut/
+node_modules/
+npm-debug.log*
+yarn-error.log*
+test-results/
+TestResults/
+coverage/
+.nyc_output/
+
+# IDE / local
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+.DS_Store
+Thumbs.db
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+appsettings.*.json
+!appsettings.json
+!appsettings.Production.json
+secrets.json
+*.pfx
+*.p12
+*.key
+*.snk
+certificate.pfx
+local.settings.json
+
+# Local database / artifacts (not source distribution)
+*.mdf
+*.ldf
+*.bak
+artifacts/
+docs/artifacts/
+
+# Runtime uploads (invoice/expense attachments) are tenant data, never source
+uploads/
+logs/
+secrets/
+*.pem
+production.env
+production-secrets.json
+
+# Private migration material stays outside the project tree
+migration/
+
+# Private material stays outside the public tree
+/LICENSE.md
+/src/platform/
+/src/frontend/harisherp-platform/
+/database/migrations/platform.sql
+
+# Local deployment backups and frontend test/cache output
+deployment/backups/
+.angular/
+playwright-report/
+blob-report/
+*.trx

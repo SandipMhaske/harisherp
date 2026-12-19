@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="HarishERP.Api/HarishERP.Api.csproj" />
+  <Project Path="HarishERP.Application/HarishERP.Application.csproj" />
+  <Project Path="HarishERP.Domain/HarishERP.Domain.csproj" />
+  <Project Path="HarishERP.Infrastructure/HarishERP.Infrastructure.csproj" />
+  <Project Path="HarishERP.Tests/HarishERP.Tests.csproj" />
+</Solution>

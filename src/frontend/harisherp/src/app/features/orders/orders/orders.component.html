@@ -1,0 +1,168 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>All Sales Orders</h2></div>
+    <div class="spacer"></div>
+    <button class="btn primary" type="button" (click)="openCreate()">+ New</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  @if (loading) { <p class="muted">Loading sales orders...</p> }
+
+  @if (stats) {
+    <div class="stats" style="margin-bottom:16px">
+      <app-kpi-card label="Open" [value]="stats.open" hint="Awaiting confirmation" />
+      <app-kpi-card label="Confirmed" [value]="stats.confirmed" hint="Ready to invoice" />
+      <app-kpi-card label="Converted" [value]="stats.converted" hint="Invoiced orders" tone="ok" />
+      <app-kpi-card label="Pending value" [value]="pendingValueLabel" hint="Open + confirmed" />
+    </div>
+  }
+
+  <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="search-field">
+        <span class="search-icon" aria-hidden="true">&#9906;</span>
+        <input type="search" [(ngModel)]="search" (change)="applyFilters()" placeholder="Search orders" aria-label="Search orders" />
+      </label>
+      <select class="filter-select" [(ngModel)]="statusFilter" (change)="applyFilters()" aria-label="Status filter">
+        <option value="">-</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+    </div>
+    <span class="muted">{{ totalCount }} shown</span>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Order #</th><th>Date</th><th>Client</th><th class="num">Total</th><th>Status</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+      @for (o of filtered; track o.id) {
+        <tr>
+          <td data-label="Order #"><strong>{{ o.orderNumber }}</strong></td>
+          <td data-label="Date">{{ o.orderDate | date:'dd MMM yyyy' }}</td>
+          <td data-label="Client">{{ o.clientName || '—' }}</td>
+          <td class="num" data-label="Total">{{ o.total | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td data-label="Status"><span class="badge" [class.ok]="statusClass(o.status) === 'ok'" [class.warn]="statusClass(o.status) === 'warn'" [class.bad]="statusClass(o.status) === 'bad'" [class.info]="statusClass(o.status) === 'info'">{{ o.status }}</span></td>
+          <td data-label="Note">{{ o.note || '—' }}</td>
+          <td class="row-actions" data-label="Actions">
+            <button type="button" (click)="toggle(o)">{{ expandedId === o.id ? 'Hide' : 'Items' }}</button>
+            <button type="button" [disabled]="o.status === 'converted' || o.status === 'cancelled'" (click)="setStatus(o, 'confirmed')">Confirm</button>
+            <button type="button" [disabled]="o.status === 'converted' || o.status === 'cancelled'" (click)="convertToInvoice(o)">Convert to invoice</button>
+            <a class="btn" routerLink="/invoices/new" [queryParams]="{ client: o.clientName }">Invoice</a>
+            <button type="button" (click)="startEdit(o)">Edit</button>
+            <button type="button" class="danger" (click)="remove(o)">Delete</button>
+          </td>
+        </tr>
+        @if (expandedId === o.id) {
+          <tr>
+            <td colspan="7">
+              <table>
+                <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax %</th><th class="num">Line</th></tr></thead>
+                <tbody>
+                  @for (i of o.items; track i.id) {
+                    <tr>
+                      <td>{{ i.productName || '—' }}</td>
+                      <td class="num">{{ i.quantity }}</td>
+                      <td class="num">{{ i.rate | currency:'INR':'symbol':'1.2-2' }}</td>
+                      <td class="num">{{ i.taxPercent }}%</td>
+                      <td class="num">{{ i.lineTotal | currency:'INR':'symbol':'1.2-2' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="muted">No items.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="7" class="muted">{{ loading ? 'Loading sales orders...' : 'No sales orders yet.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="list-toolbar" style="margin-top:12px">
+    <button type="button" class="btn" [disabled]="page <= 1" (click)="go(-1)">Previous</button>
+    <span class="muted">Page {{ page }} of {{ totalPages }}</span>
+    <button type="button" class="btn" [disabled]="page >= totalPages" (click)="go(1)">Next</button>
+  </div>
+</div>
+
+@if (showCreate) {
+  <div class="modal-backdrop" (click)="showCreate = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>New sales order</h3>
+      <div class="grid">
+        <label class="field">Order # <input [(ngModel)]="form.orderNumber" placeholder="auto" /></label>
+        <label class="field">Date <input type="date" [(ngModel)]="form.orderDate" (ngModelChange)="clearFieldError('orderDate')" [attr.aria-invalid]="errors['orderDate'] ? 'true' : null" [attr.aria-describedby]="errors['orderDate'] ? 'orderDate-error' : null" />@if (errors['orderDate']) { <small id="orderDate-error" class="field-error">{{ errors['orderDate'] }}</small> }</label>
+        <label class="field">Client
+          <select [(ngModel)]="form.clientId" (change)="pickClient()">
+            <option value="">— pick or type below —</option>
+            @for (c of clients; track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+          </select>
+        </label>
+        <label class="field">Client name <input [(ngModel)]="form.clientName" (ngModelChange)="form.clientName = $event; clearFieldError('clientName')" [attr.aria-invalid]="errors['clientName'] ? 'true' : null" [attr.aria-describedby]="errors['clientName'] ? 'clientName-error' : null" />@if (errors['clientName']) { <small id="clientName-error" class="field-error">{{ errors['clientName'] }}</small> }</label>
+        <label class="field">Status
+          <select [(ngModel)]="form.status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </label>
+        <label class="field" style="grid-column: span 2">Note <input [(ngModel)]="form.note" /></label>
+      </div>
+
+      <table style="margin-top:12px">
+        <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax %</th><th class="num">Line</th><th></th></tr></thead>
+        <tbody>
+          @for (i of form.items; track $index; let idx = $index) {
+            <tr>
+              <td>
+                <select [(ngModel)]="i.productId" (change)="pickProduct(i)" [name]="'oprod' + idx">
+                  <option value="">-</option>
+                  @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+                </select>
+                <input [(ngModel)]="i.productName" [name]="'oname' + idx" placeholder="Item name" (ngModelChange)="i.productName = $event; clearFieldError('item-' + idx + '-productName')" [attr.aria-invalid]="errors['item-' + idx + '-productName'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-productName'] ? 'item-' + idx + '-productName-error' : null" />@if (errors['item-' + idx + '-productName']) { <small [id]="'item-' + idx + '-productName-error'" class="field-error">{{ errors['item-' + idx + '-productName'] }}</small> }
+              </td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="i.quantity" [name]="'oqty' + idx" (ngModelChange)="clearFieldError('item-' + idx + '-quantity')" [attr.aria-invalid]="errors['item-' + idx + '-quantity'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-quantity'] ? 'item-' + idx + '-quantity-error' : null" />@if (errors['item-' + idx + '-quantity']) { <small [id]="'item-' + idx + '-quantity-error'" class="field-error">{{ errors['item-' + idx + '-quantity'] }}</small> }</td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="i.rate" [name]="'orate' + idx" (ngModelChange)="clearFieldError('item-' + idx + '-rate')" [attr.aria-invalid]="errors['item-' + idx + '-rate'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-rate'] ? 'item-' + idx + '-rate-error' : null" />@if (errors['item-' + idx + '-rate']) { <small [id]="'item-' + idx + '-rate-error'" class="field-error">{{ errors['item-' + idx + '-rate'] }}</small> }</td>
+              <td><input class="num" type="number" step="0.01" [(ngModel)]="i.taxPercent" [name]="'otax' + idx" (ngModelChange)="clearFieldError('item-' + idx + '-taxPercent')" [attr.aria-invalid]="errors['item-' + idx + '-taxPercent'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + idx + '-taxPercent'] ? 'item-' + idx + '-taxPercent-error' : null" />@if (errors['item-' + idx + '-taxPercent']) { <small [id]="'item-' + idx + '-taxPercent-error'" class="field-error">{{ errors['item-' + idx + '-taxPercent'] }}</small> }</td>
+              <td class="num">{{ lineTotal(i) | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td><button type="button" class="danger" (click)="removeItem(idx)">Remove</button></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td><button type="button" (click)="addItem()">Add item</button></td>
+            <td colspan="3"></td>
+            <td class="num"><strong>{{ formTotal | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" [disabled]="saving" (click)="create()">{{ saving ? 'Saving...' : 'Create order' }}</button>
+        <button type="button" (click)="showCreate = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (editing) {
+  <div class="modal-backdrop" (click)="editing = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Edit order {{ editing.orderNumber }}</h3>
+      <div class="grid">
+        <label class="field">Status
+          <select [(ngModel)]="editing.status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </label>
+        <label class="field" style="grid-column: span 2">Note <input [(ngModel)]="editing.note" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" (click)="saveEdit()">Save</button>
+        <button type="button" (click)="editing = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

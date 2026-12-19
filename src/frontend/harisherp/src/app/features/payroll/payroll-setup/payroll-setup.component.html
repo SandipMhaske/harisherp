@@ -1,0 +1,140 @@
+<div class="page">
+  <div class="page-head">
+    <h2>Payroll setup</h2>
+    <span class="muted">Components, structures and statutory rules used by payroll runs</span>
+    <a class="btn spacer" routerLink="/payroll">Back to payroll</a>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="card">
+    <div class="page-head">
+      <h3>Salary components</h3>
+      <button class="btn primary spacer" type="button" (click)="open('component')">Add component</button>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Type</th><th class="num">Default amount</th><th></th></tr></thead>
+      <tbody>
+        @for (c of components; track c.id) {
+          <tr>
+            <td><strong>{{ c.name }}</strong></td>
+            <td><span class="badge" [class.ok]="c.type === 'earning'" [class.warn]="c.type !== 'earning'">{{ c.type }}</span></td>
+            <td class="num">{{ c.defaultAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="row-actions">
+              <button type="button" (click)="open('component', c)">Edit</button>
+              <button type="button" class="danger" (click)="remove('component', c)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="muted">No salary components yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="page-head">
+      <h3>Salary structures</h3>
+      <button class="btn primary spacer" type="button" (click)="open('structure')">Add structure</button>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Components</th><th></th></tr></thead>
+      <tbody>
+        @for (s of structures; track s.id) {
+          <tr>
+            <td><strong>{{ s.name }}</strong></td>
+            <td class="muted">{{ pretty(s.componentsJson) }}</td>
+            <td class="row-actions">
+              <button type="button" (click)="open('structure', s)">Edit</button>
+              <button type="button" class="danger" (click)="remove('structure', s)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">No salary structures yet.</td></tr>
+        }
+      </tbody>
+    </table>
+    <p class="muted">Components JSON is a list, e.g. <code>[{{ '{' }}"componentId":"…","amount":25000{{ '}' }}]</code>.</p>
+  </div>
+
+  <div class="card">
+    <div class="page-head">
+      <h3>Statutory rules</h3>
+      <span class="muted">Rates are configuration, not signed law. Review before finalizing.</span>
+      <button class="btn spacer" type="button" (click)="seedDefaults()">Add defaults</button>
+      <button class="btn primary" type="button" (click)="open('rule')">Add rule</button>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Code</th><th class="num">Rate %</th><th class="num">Ceiling</th><th class="num">Threshold</th><th class="num">Flat</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (r of rules; track r.id) {
+          <tr>
+            <td><strong>{{ r.name }}</strong></td>
+            <td><code>{{ r.code || '—' }}</code></td>
+            <td class="num">{{ r.rate }}</td>
+            <td class="num">{{ r.ceiling || '—' }}</td>
+            <td class="num">{{ r.threshold || '—' }}</td>
+            <td class="num">{{ r.flatAmount || '—' }}</td>
+            <td><span class="badge" [class.ok]="r.active" [class.warn]="!r.active">{{ r.active ? 'active' : 'off' }}</span></td>
+            <td class="row-actions">
+              <button type="button" (click)="open('rule', r)">Edit</button>
+              <button type="button" class="danger" (click)="remove('rule', r)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="muted">No statutory rules yet. Add defaults, then review each rate.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modal) {
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>{{ editing ? 'Edit' : 'New' }} {{ modal === 'component' ? 'salary component' : modal === 'structure' ? 'salary structure' : 'statutory rule' }}</h3>
+      <div class="grid">
+        <label class="field">Name <input [(ngModel)]="form.name" /></label>
+        @if (modal === 'component') {
+          <label class="field">Type
+            <select [(ngModel)]="form.type">
+              <option value="earning">Earning</option>
+              <option value="deduction">Deduction</option>
+            </select>
+          </label>
+          <label class="field">Default amount <input type="number" step="0.01" [(ngModel)]="form.defaultAmount" /></label>
+        }
+        @if (modal === 'structure') {
+          <label class="field" style="grid-column: span 2">Components JSON
+            <textarea rows="6" [(ngModel)]="form.componentsJson" placeholder='[{"componentId":"…","amount":25000}]'></textarea>
+          </label>
+        }
+        @if (modal === 'rule') {
+          <label class="field">Code
+            <select [(ngModel)]="form.code">
+              <option value="PF_EMPLOYEE">PF_EMPLOYEE</option>
+              <option value="PF_EMPLOYER">PF_EMPLOYER</option>
+              <option value="ESI_EMPLOYEE">ESI_EMPLOYEE</option>
+              <option value="ESI_EMPLOYER">ESI_EMPLOYER</option>
+              <option value="PT">PT</option>
+              <option value="TDS">TDS</option>
+              <option value="LWF">LWF</option>
+            </select>
+          </label>
+          <label class="field">Rate % <input type="number" step="0.01" [(ngModel)]="form.rate" /></label>
+          <label class="field">Ceiling <input type="number" step="0.01" [(ngModel)]="form.ceiling" /></label>
+          <label class="field">Threshold <input type="number" step="0.01" [(ngModel)]="form.threshold" /></label>
+          <label class="field">Flat amount <input type="number" step="0.01" [(ngModel)]="form.flatAmount" /></label>
+          <label class="field">Effective from <input type="date" [(ngModel)]="form.effectiveFrom" /></label>
+          <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="form.active" /> Active</span></label>
+          <label class="field" style="grid-column: span 2">Legacy value <input [(ngModel)]="form.value" placeholder="optional fallback" /></label>
+        }
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" (click)="save()">Save</button>
+        <button type="button" (click)="close()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,46 @@
+<div class="page">
+  <div class="page-head"><h2>Income tax</h2><span class="muted">/api/tax/income/*</span></div>
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card">
+    <h3>Income &amp; profile</h3>
+    <div class="grid">
+      <label class="field">Salary <input type="number" [(ngModel)]="form.salary" /></label>
+      <label class="field">Business income <input type="number" [(ngModel)]="form.businessIncome" /></label>
+      <label class="field">House property <input type="number" [(ngModel)]="form.housePropertyIncome" /></label>
+      <label class="field">Other sources <input type="number" [(ngModel)]="form.otherSources" /></label>
+      <label class="field">STCG special <input type="number" [(ngModel)]="form.stcgAtSpecialRate" /></label>
+      <label class="field">LTCG special <input type="number" [(ngModel)]="form.ltcgAtSpecialRate" /></label>
+      <label class="field">Regime
+        <select [(ngModel)]="form.regime"><option value="new">New</option><option value="old">Old</option></select></label>
+      <label class="field">FY <input [(ngModel)]="form.fy" placeholder="2025-26" /></label>
+      <label class="field">Age <input type="number" [(ngModel)]="form.age" /></label>
+      <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="form.selfSenior" /> Self senior</span></label>
+      <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="form.parentsSenior" /> Parents senior</span></label>
+      <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="form.isGovtEmployee" /> Govt employee</span></label>
+      <label class="field" style="grid-column: span 2">Deductions JSON (e.g. {{ '{' }}"80C":150000{{ '}' }}) <input [(ngModel)]="deductionsJson" /></label>
+    </div>
+    <h3 style="margin-top:12px">Presumptive (ITR-4)</h3>
+    <div class="grid">
+      <label class="field">Section
+        <select [(ngModel)]="form.presumptiveSection"><option value="">—</option><option value="44AD">44AD</option><option value="44ADA">44ADA</option><option value="44AE">44AE</option></select></label>
+      <label class="field">Digital receipts <input type="number" [(ngModel)]="form.digitalReceipts" /></label>
+      <label class="field">Cash receipts <input type="number" [(ngModel)]="form.cashReceipts" /></label>
+      <label class="field">Declared income <input type="number" [(ngModel)]="form.declaredIncome" /></label>
+      <label class="field">Heavy vehicle months <input type="number" [(ngModel)]="form.heavyVehicleMonths" /></label>
+      <label class="field">Heavy vehicle tonnage <input type="number" [(ngModel)]="form.heavyVehicleTonnage" /></label>
+      <label class="field">Light vehicle months <input type="number" [(ngModel)]="form.lightVehicleMonths" /></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px">
+      <button class="primary" type="button" (click)="compute()">Compute</button>
+      <button type="button" (click)="compare()">Compare regimes</button>
+      <button type="button" (click)="itr4()">ITR-4 field map</button>
+    </div>
+  </div>
+  <div class="card"><h3>Result</h3><pre style="overflow:auto;max-height:50vh">{{ result | json }}</pre></div>
+  <div class="card">
+    <h3>Bank statement CSV</h3>
+    <textarea rows="6" style="width:100%" [(ngModel)]="csv" placeholder="Paste SBI/HDFC/ICICI/Axis/Kotak/PNB/Yes or generic CSV"></textarea>
+    <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="bank()">Parse</button></div>
+    <pre style="overflow:auto;max-height:40vh">{{ bankResult | json }}</pre>
+  </div>
+</div>

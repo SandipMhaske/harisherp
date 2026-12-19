@@ -1,0 +1,18 @@
+{
+  "ConnectionStrings": {
+    "Default": "Server=(localdb)\\mssqllocaldb;Database=HarishERP;Trusted_Connection=True;TrustServerCertificate=True"
+  },
+  "Jwt": {
+    "Key": "dev-only-jwt-key-change-before-any-real-deployment"
+  },
+  "AuthServer": {
+    "Issuer": "http://localhost:5101"
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "http://localhost:4200",
+      "http://localhost:4201",
+      "http://localhost:4202"
+    ]
+  }
+}

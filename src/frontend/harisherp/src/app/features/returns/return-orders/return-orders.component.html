@@ -1,0 +1,127 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>{{ editingId ? 'Edit return order' : 'Return Orders' }}</h2></div>
+    <div class="spacer"></div>
+    
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  @if (loading) { <p class="muted">Loading return orders...</p> }
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Returns" [value]="rows.length" hint="Loaded return orders" />
+    <app-kpi-card label="Return value" [value]="formatMoney(returnTotal)" hint="Loaded returns" />
+    <app-kpi-card label="Linked invoices" [value]="linkedInvoiceCount" hint="Original invoice references" />
+    <app-kpi-card label="Clients" [value]="clientCount" hint="Unique returning clients" />
+  </div>
+
+  <div class="card">
+    <h3>{{ editingId ? 'Update return' : 'New return' }}</h3>
+    <form class="grid" (ngSubmit)="save()">
+      <label class="field">Return number
+        <input name="returnNumber" [(ngModel)]="form.returnNumber" placeholder="Auto if blank" />
+      </label>
+      <label class="field">Client
+        <select name="client" [(ngModel)]="form.clientId" (change)="pickClient()">
+          <option value="">— walk-in / type below —</option>
+          @for (c of clients; track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+        </select>
+      </label>
+      <label class="field">Client name <input name="clientName" [(ngModel)]="form.clientName" (ngModelChange)="form.clientName = $event; clearFieldError('clientName')" [attr.aria-invalid]="errors['clientName'] ? 'true' : null" [attr.aria-describedby]="errors['clientName'] ? 'clientName-error' : null" />@if (errors['clientName']) { <small id="clientName-error" class="field-error">{{ errors['clientName'] }}</small> }</label>
+      <label class="field">Original invoice
+        <select name="invoiceId" [(ngModel)]="form.invoiceId" (change)="pickInvoice()">
+          <option value="">No invoice / manual return</option>
+          @for (invoice of invoices; track invoice.id) { <option [value]="invoice.id">{{ invoiceLabel(invoice) }}</option> }
+        </select>
+      </label>
+      <label class="field">Invoice number <input name="invoiceNumber" [(ngModel)]="form.invoiceNumber" placeholder="Auto/linked invoice" /></label>
+      <label class="field">Return date <input name="returnDate" type="date" [(ngModel)]="form.returnDate" (ngModelChange)="clearFieldError('returnDate')" [attr.aria-invalid]="errors['returnDate'] ? 'true' : null" [attr.aria-describedby]="errors['returnDate'] ? 'returnDate-error' : null" />@if (errors['returnDate']) { <small id="returnDate-error" class="field-error">{{ errors['returnDate'] }}</small> }</label>
+      <label class="field" style="grid-column: span 2">Reason <input name="reason" [(ngModel)]="form.reason" /></label>
+      <div class="field"><span>&nbsp;</span><button class="primary" type="submit" [disabled]="saving">{{ saving ? 'Saving...' : (editingId ? 'Save changes' : 'Create return') }}</button></div>
+      @if (editingId) { <div class="field"><span>&nbsp;</span><button type="button" (click)="reset()">Cancel edit</button></div> }
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Items</h3>
+    <div class="table-scroll" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Product</th><th>Name</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax %</th><th class="num">Line total</th><th></th></tr></thead>
+        <tbody>
+          @for (item of form.items; track $index; let i = $index) {
+            <tr>
+              <td>
+                <select aria-label="Product" [(ngModel)]="item.productId" [name]="'product' + i" (change)="pickProduct(item)">
+                  <option value="">— custom —</option>
+                  @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+                </select>
+              </td>
+              <td><input aria-label="Name" [(ngModel)]="item.productName" [name]="'name' + i" (ngModelChange)="item.productName = $event; clearFieldError('item-' + i + '-productName')" [attr.aria-invalid]="errors['item-' + i + '-productName'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + i + '-productName'] ? 'item-' + i + '-productName-error' : null" />@if (errors['item-' + i + '-productName']) { <small [id]="'item-' + i + '-productName-error'" class="field-error">{{ errors['item-' + i + '-productName'] }}</small> }</td>
+              <td><input aria-label="Quantity" class="num" type="number" min="0" step="0.01" [(ngModel)]="item.quantity" [name]="'qty' + i" (ngModelChange)="clearFieldError('item-' + i + '-quantity')" [attr.aria-invalid]="errors['item-' + i + '-quantity'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + i + '-quantity'] ? 'item-' + i + '-quantity-error' : null" />@if (errors['item-' + i + '-quantity']) { <small [id]="'item-' + i + '-quantity-error'" class="field-error">{{ errors['item-' + i + '-quantity'] }}</small> }</td>
+              <td><input aria-label="Rate" class="num" type="number" min="0" step="0.01" [(ngModel)]="item.rate" [name]="'rate' + i" (ngModelChange)="clearFieldError('item-' + i + '-rate')" [attr.aria-invalid]="errors['item-' + i + '-rate'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + i + '-rate'] ? 'item-' + i + '-rate-error' : null" />@if (errors['item-' + i + '-rate']) { <small [id]="'item-' + i + '-rate-error'" class="field-error">{{ errors['item-' + i + '-rate'] }}</small> }</td>
+              <td><input aria-label="Tax percent" class="num" type="number" min="0" step="0.01" [(ngModel)]="item.taxPercent" [name]="'tax' + i" (ngModelChange)="clearFieldError('item-' + i + '-taxPercent')" [attr.aria-invalid]="errors['item-' + i + '-taxPercent'] ? 'true' : null" [attr.aria-describedby]="errors['item-' + i + '-taxPercent'] ? 'item-' + i + '-taxPercent-error' : null" />@if (errors['item-' + i + '-taxPercent']) { <small [id]="'item-' + i + '-taxPercent-error'" class="field-error">{{ errors['item-' + i + '-taxPercent'] }}</small> }</td>
+              <td class="num">{{ (item.quantity * item.rate) | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td><button type="button" class="danger" (click)="removeItem(i)">Remove</button></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4"><button type="button" (click)="addItem()">Add item</button></td>
+            <td class="num" colspan="3"><strong>{{ subtotal() | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="muted">Line totals are quantity × rate. Server stores return order total as quantity × rate; tax % is retained.</p>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Return #</th><th>Date</th><th>Client</th><th>Invoice</th><th>Reason</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>
+      @for (r of rows; track r.id) {
+        <tr>
+          <td data-label="Return #">{{ r.returnNumber }}</td>
+          <td data-label="Date">{{ r.returnDate | date:'dd MMM yyyy' }}</td>
+          <td data-label="Client">{{ clientName(r) }}</td>
+          <td data-label="Invoice">
+            @if (r.invoiceId) { <a [routerLink]="['/invoices', r.invoiceId]">{{ r.invoiceNumber || 'Open invoice' }}</a> }
+            @else { {{ r.invoiceNumber || '—' }} }
+          </td>
+          <td data-label="Reason">{{ r.reason || '—' }}</td>
+          <td class="num" data-label="Total">{{ r.total | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="row-actions" data-label="Actions">
+            <button type="button" (click)="toggle(r.id)">{{ expandedId === r.id ? 'Hide' : 'Items' }}</button>
+            <button type="button" (click)="edit(r)">Edit</button>
+            <button type="button" class="danger" (click)="remove(r)">Delete</button>
+          </td>
+        </tr>
+        @if (expandedId === r.id) {
+          <tr>
+            <td colspan="7">
+              <table>
+                <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax %</th><th class="num">Line total</th></tr></thead>
+                <tbody>
+                  @for (i of r.items; track i.id) {
+                    <tr>
+                      <td>{{ i.productName || '—' }}</td>
+                      <td class="num">{{ i.quantity }}</td>
+                      <td class="num">{{ i.rate | currency:'INR':'symbol':'1.2-2' }}</td>
+                      <td class="num">{{ i.taxPercent }}</td>
+                      <td class="num">{{ i.lineTotal | currency:'INR':'symbol':'1.2-2' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="muted">No items.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="7" class="muted">{{ loading ? 'Loading return orders...' : 'No return orders yet.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

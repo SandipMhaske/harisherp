@@ -1,0 +1,107 @@
+<div class="page" style="max-width:1100px">
+  <div class="page-head">
+    <div><h2>{{ invoice?.invoiceNumber || 'Invoice' }}</h2></div>
+    <div class="spacer"></div>
+    @if (invoice) {
+      <span class="badge" [class.ok]="statusClass(invoice.paymentStatus) === 'ok'"
+            [class.warn]="statusClass(invoice.paymentStatus) === 'warn'"
+            [class.bad]="statusClass(invoice.paymentStatus) === 'bad'"
+            [class.info]="statusClass(invoice.paymentStatus) === 'info'">{{ invoice.paymentStatus || 'unpaid' }}</span>
+    }
+    <button type="button" class="btn" routerLink="/invoices">All invoices</button>
+    @if (invoice) { <button type="button" class="primary" (click)="print()">Print / PDF</button> }
+  </div>
+
+  @if (loading) {
+    <p class="muted">Loading invoice…</p>
+  } @else if (error) {
+    <p class="message error" role="alert">{{ error }}</p>
+  } @else if (invoice) {
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <div class="card">
+        <h3>Bill to</h3>
+        <p style="margin:0"><strong>{{ invoice.clientName || '—' }}</strong></p>
+        @if (invoice.clientGstin) { <p class="muted">GSTIN {{ invoice.clientGstin }}</p> }
+        @if (invoice.placeOfSupply) { <p class="muted">Place of supply: {{ invoice.placeOfSupply }}</p> }
+        @if (invoice.reverseCharge) { <p class="badge info" style="margin-top:8px">Reverse charge</p> }
+      </div>
+
+      <div class="card">
+        <h3>Payment summary</h3>
+        <div class="summary-line"><span class="muted">Invoice total</span><strong>{{ invoice.total | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+        <div class="summary-line"><span class="muted">Paid</span><strong>{{ invoice.paidAmount | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+        <div class="summary-line"><span class="muted">Balance</span><strong>{{ balance | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+        <div class="summary-line"><span class="muted">Net receivable</span><strong>{{ invoice.netReceivable | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Items</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Product</th><th>HSN</th><th class="num">Qty</th><th>Unit</th><th class="num">Rate</th><th class="num">Disc</th><th class="num">Tax %</th><th class="num">Tax</th><th class="num">Line total</th></tr>
+        </thead>
+        <tbody>
+          @for (it of invoice.items; track it.id) {
+            <tr>
+              <td data-label="Product">{{ it.productName || '—' }}</td>
+              <td data-label="HSN">{{ it.hsn || '—' }}</td>
+              <td class="num" data-label="Qty">{{ it.quantity }}</td>
+              <td data-label="Unit">{{ it.unit || '—' }}</td>
+              <td class="num" data-label="Rate">{{ it.rate | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td class="num" data-label="Disc">{{ it.discount | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td class="num" data-label="Tax %">{{ it.taxPercent }}%</td>
+              <td class="num" data-label="Tax">{{ it.tax | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td class="num" data-label="Line total">{{ it.lineTotal | currency:'INR':'symbol':'1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9" class="muted">No items on this invoice.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <div class="card">
+        <h3>Tax breakdown</h3>
+        @if (hasGst) {
+          @if (invoice.cgst) { <div class="summary-line"><span class="muted">CGST</span><strong>{{ invoice.cgst | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+          @if (invoice.sgst) { <div class="summary-line"><span class="muted">SGST</span><strong>{{ invoice.sgst | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+          @if (invoice.utgst) { <div class="summary-line"><span class="muted">UTGST</span><strong>{{ invoice.utgst | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+          @if (invoice.igst) { <div class="summary-line"><span class="muted">IGST</span><strong>{{ invoice.igst | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+          @if (invoice.cess) { <div class="summary-line"><span class="muted">Cess</span><strong>{{ invoice.cess | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+          <div class="summary-line"><span class="muted">Total tax</span><strong>{{ invoice.totalTaxAmount | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+        } @else {
+          <p class="muted" style="margin:0">No GST applied to this document.</p>
+        }
+      </div>
+
+      <div class="card">
+        <h3>Document totals</h3>
+        <div class="summary-line"><span class="muted">Subtotal</span><strong>{{ invoice.subtotal | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+        @if (invoice.totalDiscount) { <div class="summary-line"><span class="muted">Line discounts</span><strong>{{ invoice.totalDiscount | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+        @if (invoice.invoiceDiscountAmount) { <div class="summary-line"><span class="muted">Invoice discount</span><strong>{{ invoice.invoiceDiscountAmount | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+        <div class="summary-line"><span class="muted">Taxable</span><strong>{{ invoice.taxableAmount | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+        @if (invoice.tcsAmount) { <div class="summary-line"><span class="muted">TCS</span><strong>{{ invoice.tcsAmount | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+        @if (invoice.tdsAmount) { <div class="summary-line"><span class="muted">TDS</span><strong>{{ invoice.tdsAmount | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+        @if (invoice.roundOff) { <div class="summary-line"><span class="muted">Round off</span><strong>{{ invoice.roundOff | currency:'INR':'symbol':'1.2-2' }}</strong></div> }
+        <div class="summary-line"><span class="muted"><strong>Total</strong></span><strong>{{ invoice.total | currency:'INR':'symbol':'1.2-2' }}</strong></div>
+      </div>
+    </div>
+
+    @if (invoice.eInvoiceIrn || invoice.eWayBillNo) {
+      <div class="card">
+        <h3>Statutory documents</h3>
+        @if (invoice.eInvoiceIrn) {
+          <div class="summary-line"><span class="muted">e-Invoice IRN</span><strong style="word-break:break-all">{{ invoice.eInvoiceIrn }}</strong></div>
+          <div class="summary-line"><span class="muted">e-Invoice status</span><strong>{{ invoice.eInvoiceStatus || '—' }}</strong></div>
+          @if (invoice.eInvoiceAckNo) { <div class="summary-line"><span class="muted">Ack no</span><strong>{{ invoice.eInvoiceAckNo }}</strong></div> }
+        }
+        @if (invoice.eWayBillNo) {
+          <div class="summary-line"><span class="muted">e-Way bill</span><strong>{{ invoice.eWayBillNo }}</strong></div>
+          <div class="summary-line"><span class="muted">e-Way status</span><strong>{{ invoice.eWayBillStatus || '—' }}</strong></div>
+        }
+      </div>
+    }
+  }
+</div>

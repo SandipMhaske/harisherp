@@ -1,0 +1,221 @@
+<main class="invoice-print-page" aria-label="Invoice print">
+<div class="screen-only">
+  <button type="button" (click)="print()">Print</button>
+  <button type="button" (click)="downloadPdf()" [disabled]="busy" style="margin-left:8px">{{ busy ? 'Generating PDF…' : 'Download PDF' }}</button>
+  <button type="button" (click)="saveToDrive()" [disabled]="driveBusy" style="margin-left:8px">{{ driveBusy ? 'Uploading…' : 'Save to Google Drive' }}</button>
+  <button type="button" (click)="shareWhatsApp()" style="margin-left:8px">Share on WhatsApp</button>
+  @if (invoice) { <app-attachments ownerType="invoice" [ownerId]="invoice.id" style="margin-left:8px" /> }
+  @if (driveLink) { <a [href]="driveLink" target="_blank" rel="noopener" style="margin-left:8px">Open in Drive</a> }
+  @if (missingSupplierGstin) {
+    <p class="message error" role="alert">Add your GSTIN in Settings before sharing this as a tax invoice. The printout is watermarked until then.</p>
+  }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <p class="muted" style="margin-bottom:0">{{ driveMessage }}</p>
+</div>
+<div id="print-area" #printArea>
+  @if (invoice) {
+    <div class="sheet">
+      @if (invoice.invoiceType === 'proforma') {
+        <div class="watermark" aria-hidden="true">ESTIMATE</div>
+      }
+      @if (missingSupplierGstin) {
+        <div class="watermark invalid" aria-hidden="true">GSTIN NOT CONFIGURED<br /><span>not a valid tax invoice</span></div>
+      }
+
+      <div class="inv-frame">
+        <header class="inv-head">
+          <div class="supplier-block">
+            <div class="supplier-name">{{ profile?.businessName || 'Business name not set' }}</div>
+            @if (supplierAddressLine) { <div>{{ supplierAddressLine }}</div> }
+            @if (profile?.email) { <div>Email: {{ profile.email }}</div> }
+            @if (profile?.phone) { <div>Contact: {{ profile.phone }}</div> }
+          </div>
+          <div class="inv-title">
+            <h2>{{ title }}</h2>
+          </div>
+          <div class="inv-head-right">
+            <div class="copy-marks">
+              <div>Original for Recipient</div>
+              <div>Duplicate for Transporter</div>
+              <div>Triplicate for Supplier</div>
+            </div>
+            @if (profile?.pan) { <div>PAN: <strong>{{ profile.pan }}</strong></div> }
+          </div>
+        </header>
+
+        <section class="party-row">
+          <div class="meta-grid">
+            @if (profile?.gstin) { <div><span class="lbl">GSTIN</span><strong>{{ profile.gstin }}</strong></div> }
+            <div><span class="lbl">Invoice No.</span><strong>{{ invoice.invoiceNumber }}</strong></div>
+            <div><span class="lbl">Invoice Date</span>{{ invoice.invoiceDate | date:'dd-MM-yyyy' }}</div>
+            @if (invoice.dueDate) { <div><span class="lbl">Due Date</span>{{ invoice.dueDate | date:'dd-MM-yyyy' }}</div> }
+            <div><span class="lbl">Place of Supply</span>{{ invoice.placeOfSupply || profile?.state || '—' }}</div>
+            <div><span class="lbl">Reverse Charge</span>{{ invoice.reverseCharge ? 'Yes' : 'No' }}</div>
+            @if (invoice.eWayBillNo) { <div><span class="lbl">e-Way Bill No.</span>{{ invoice.eWayBillNo }}</div> }
+            @if (invoice.eInvoiceAckNo) { <div><span class="lbl">Ack No.</span>{{ invoice.eInvoiceAckNo }}</div> }
+            @if (invoice.currency && invoice.currency !== 'INR' && invoice.exchangeRate) {
+              <div class="span-2"><span class="lbl">Exchange</span>1 {{ invoice.currency }} = {{ invoice.exchangeRate }} INR</div>
+            }
+            @if (invoice.eInvoiceIrn) { <div class="span-2"><span class="lbl">e-Invoice IRN</span><span class="break">{{ invoice.eInvoiceIrn }}</span></div> }
+          </div>
+          <div class="party-box">
+            <h4>Billed To Party</h4>
+            <strong>{{ invoice.clientName || 'Customer' }}</strong>
+            @if (recipientGstin) { <div>GSTIN: {{ recipientGstin }}</div> }
+            @if (clientAddressLine) { <div>{{ clientAddressLine }}</div> }
+            @if (client?.phone) { <div>Contact: {{ client.phone }}</div> }
+            @if (client?.email) { <div>Email: {{ client.email }}</div> }
+          </div>
+          <div class="party-box">
+            <h4>Shipped To Party</h4>
+            <strong>{{ invoice.clientName || 'Customer' }}</strong>
+            @if (clientAddressLine) { <div>{{ clientAddressLine }}</div> }
+            <div>Place of Supply: {{ invoice.placeOfSupply || profile?.state || '—' }}</div>
+            @if (isCreditNote && invoice.originalInvoiceRef) { <div>Against invoice: {{ invoice.originalInvoiceRef }}</div> }
+          </div>
+        </section>
+
+        <table class="items">
+          <thead>
+            <tr>
+              <th class="col-no">S No.</th>
+              <th>Description Of Goods</th>
+              <th class="col-hsn">HSN Code</th>
+              <th class="num">Qty.</th>
+              <th>Unit</th>
+              <th class="num">Rate</th>
+              <th class="num">Taxable Value</th>
+              @if (showGST) {
+                <th class="num">Tax %</th>
+                @if (isInterstate) {
+                  <th class="num">IGST Val.</th>
+                } @else {
+                  <th class="num">CGST Val.</th>
+                  <th class="num">SGST/UGST</th>
+                }
+              }
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (it of invoice.items; track it; let n = $index) {
+              <tr>
+                <td class="col-no">{{ n + 1 }}</td>
+                <td>{{ it.productName }}</td>
+                <td>{{ it.hsn }}</td>
+                <td class="num">{{ it.quantity }}</td>
+                <td>{{ it.unit }}</td>
+                <td class="num">{{ it.rate | number:'1.2-2' }}</td>
+                <td class="num">{{ it.taxable | number:'1.2-2' }}</td>
+                @if (showGST) {
+                  <td class="num">{{ it.taxPercent }}%</td>
+                  @if (isInterstate) {
+                    <td class="num">{{ it.tax | number:'1.2-2' }}</td>
+                  } @else {
+                    <td class="num">{{ (it.tax / 2) | number:'1.2-2' }}</td>
+                    <td class="num">{{ (it.tax / 2) | number:'1.2-2' }}</td>
+                  }
+                }
+                <td class="num">{{ (it.taxable + it.tax + it.cess) | number:'1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr><td [attr.colspan]="showGST ? (isInterstate ? 10 : 11) : 8">No items.</td></tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="grand-row">
+              <td colspan="6" class="grand-label">{{ isCreditNote ? 'CREDIT NOTE GRAND TOTAL' : 'INVOICE GRAND TOTAL' }}</td>
+              <td class="num">{{ invoice.taxableAmount | number:'1.2-2' }}</td>
+              @if (showGST) {
+                @if (isInterstate) {
+                  <td></td><td class="num">{{ invoice.igst | number:'1.2-2' }}</td>
+                } @else {
+                  <td></td><td class="num">{{ invoice.cgst | number:'1.2-2' }}</td><td class="num">{{ (invoice.sgst + invoice.utgst) | number:'1.2-2' }}</td>
+                }
+              }
+              <td class="num"><strong>{{ invoice.total | number:'1.2-2' }}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <section class="after-items">
+          <div class="words-box">
+            <span class="lbl">Invoice Value in Words</span>
+            <div><strong>Rs. {{ amountInWords }}</strong></div>
+            @if (invoice.totalDiscount) { <div class="muted">Discount: -{{ invoice.totalDiscount | number:'1.2-2' }}</div> }
+          </div>
+          <table class="totals-table">
+            <tr><td>Total</td><td class="num">{{ invoice.subtotal | number:'1.2-2' }}</td></tr>
+            @if (invoice.totalDiscount) { <tr><td>Discount</td><td class="num">-{{ invoice.totalDiscount | number:'1.2-2' }}</td></tr> }
+            @if (invoice.tcsAmount) { <tr><td>TCS</td><td class="num">{{ invoice.tcsAmount | number:'1.2-2' }}</td></tr> }
+            @if (invoice.tdsAmount) { <tr><td>TDS</td><td class="num">{{ invoice.tdsAmount | number:'1.2-2' }}</td></tr> }
+            <tr><td>Round off</td><td class="num">{{ invoice.roundOff | number:'1.2-2' }}</td></tr>
+            <tr class="grand"><td>{{ isCreditNote ? 'Credit Total' : 'Invoice Total' }}</td><td class="num">{{ invoice.total | number:'1.2-2' }} {{ invoice.currency }}</td></tr>
+          </table>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="terms-box">
+            <h4>Terms &amp; Conditions</h4>
+            @if (invoice.invoiceType === 'composition') {
+              <p class="declaration">Composition taxable person, not eligible to collect tax on supplies. <span>(Rule 46A, CGST Rules)</span></p>
+            }
+            @if (invoice.reverseCharge) {
+              <p class="declaration">Tax is payable on reverse charge basis. <span>(Section 9(3)/9(4), CGST Act)</span></p>
+            }
+            @if (invoice.invoiceType !== 'composition' && !invoice.reverseCharge) {
+              <p class="muted">As per agreed terms.</p>
+            }
+          </div>
+          <div class="tax-summary">
+            @if (showGST) {
+              @for (t of taxBreakdown; track t.rate) {
+                @if (isInterstate) {
+                  <div><span>IGST@{{ t.rate }}%</span><span>{{ t.igst | number:'1.2-2' }}</span></div>
+                } @else {
+                  <div><span>CGST@{{ t.rate / 2 }}%</span><span>{{ t.cgst | number:'1.2-2' }}</span></div>
+                  <div><span>{{ invoice.isIntraUT ? 'UTGST' : 'SGST' }}@{{ t.rate / 2 }}%</span><span>{{ t.sgst | number:'1.2-2' }}</span></div>
+                }
+              }
+              <div><strong>Total GST</strong> <span>{{ invoice.totalTaxAmount | number:'1.2-2' }}</span></div>
+            }
+            @if (qrUrl) {
+              <div class="qr-wrap">
+                <img [src]="qrUrl" alt="Scan to pay with UPI" width="84" height="84" />
+                <div class="muted">Scan to pay via UPI</div>
+              </div>
+            }
+          </div>
+          <div class="sign-box">
+            <div class="sign-fields">
+              <span>Transporter Sign</span>
+              <span>Goods Check by Security</span>
+              <span>Cashier</span>
+              <span>Authorised Signatory</span>
+            </div>
+            <div class="sign-space">
+              @if (profile?.signature) { <img [src]="profile.signature" alt="Authorised signature" height="44" /> }
+            </div>
+            <div class="sign-for">For {{ profile?.businessName || '' }}</div>
+          </div>
+        </section>
+
+        <section class="declaration-box">
+          <h4>Declaration</h4>
+          <p>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</p>
+          @if (profile?.bankName || profile?.accountNumber || profile?.ifsc || profile?.upiId) {
+            <p class="bank-line">
+              @if (profile?.bankName) { <span>Bank: {{ profile.bankName }}</span> }
+              @if (profile?.accountNumber) { <span>A/c No: {{ profile.accountNumber }}</span> }
+              @if (profile?.ifsc) { <span>IFSC: {{ profile.ifsc }}</span> }
+              @if (profile?.upiId) { <span>UPI: {{ profile.upiId }}</span> }
+            </p>
+          }
+        </section>
+      </div>
+    </div>
+  } @else {
+    <p>No invoice selected. Create an invoice and use Print.</p>
+  }
+</div>
+</main>

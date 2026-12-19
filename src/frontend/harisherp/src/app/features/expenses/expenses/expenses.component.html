@@ -1,0 +1,76 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Expenses</h2></div>
+    <span class="muted">Page total {{ total | currency:'INR':'symbol':'1.2-2' }}</span>
+    <div class="spacer"></div>
+    <button class="btn primary" type="button" (click)="showCreate = !showCreate">{{ showCreate ? 'Close' : '+ New' }}</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  @if (loading) { <p class="muted">Loading expenses...</p> }
+
+  @if (showCreate) {
+    <div class="card">
+      <h3>Record expense</h3>
+      <div class="grid">
+        <label class="field">Date <input type="date" [(ngModel)]="form.date" /></label>
+        <label class="field">Category <input [(ngModel)]="form.category" placeholder="Rent, transport, utility…" /></label>
+        <label class="field" style="grid-column: span 2">Description <input [(ngModel)]="form.description" (ngModelChange)="form.description = $event; clearFieldError('description')" [attr.aria-invalid]="errors['description'] ? 'true' : null" [attr.aria-describedby]="errors['description'] ? 'description-error' : null" />@if (errors['description']) { <small id="description-error" class="field-error">{{ errors['description'] }}</small> }</label>
+        <label class="field">Amount <input type="number" step="0.01" [(ngModel)]="form.amount" (ngModelChange)="clearFieldError('amount')" [attr.aria-invalid]="errors['amount'] ? 'true' : null" [attr.aria-describedby]="errors['amount'] ? 'amount-error' : null" />@if (errors['amount']) { <small id="amount-error" class="field-error">{{ errors['amount'] }}</small> }</label>
+        <label class="field">GST amount <input type="number" step="0.01" [(ngModel)]="form.gstAmount" (ngModelChange)="clearFieldError('gstAmount')" [attr.aria-invalid]="errors['gstAmount'] ? 'true' : null" [attr.aria-describedby]="errors['gstAmount'] ? 'gstAmount-error' : null" />@if (errors['gstAmount']) { <small id="gstAmount-error" class="field-error">{{ errors['gstAmount'] }}</small> }</label>
+        <label class="field">GST % <input type="number" step="0.01" [(ngModel)]="form.gstPercent" (ngModelChange)="clearFieldError('gstPercent')" [attr.aria-invalid]="errors['gstPercent'] ? 'true' : null" [attr.aria-describedby]="errors['gstPercent'] ? 'gstPercent-error' : null" />@if (errors['gstPercent']) { <small id="gstPercent-error" class="field-error">{{ errors['gstPercent'] }}</small> }</label>
+        <label class="field">Payment mode
+          <select [(ngModel)]="form.paymentMode">
+            <option value="Cash">Cash</option>
+            <option value="Bank Transfer">Bank transfer</option>
+            <option value="UPI">UPI</option>
+            <option value="Cheque">Cheque</option>
+            <option value="Credit">Credit</option>
+          </select>
+        </label>
+        <label class="field">Vendor <input [(ngModel)]="form.vendorName" /></label>
+        <label class="field">Vendor GSTIN <input [(ngModel)]="form.vendorGstin" /></label>
+        <label class="field">Invoice # <input [(ngModel)]="form.invoiceNo" /></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="form.interstate" /> Interstate</span></label>
+        <label class="field" style="grid-column: span 2">Note <input [(ngModel)]="form.note" /></label>
+      </div>
+      <div class="row-actions" style="margin-top:12px">
+        <button class="primary" type="button" [disabled]="saving" (click)="create()">{{ saving ? 'Saving…' : 'Save expense' }}</button>
+        <button type="button" (click)="showCreate = false">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="search-field">
+        <span class="search-icon" aria-hidden="true">&#9906;</span>
+        <input type="search" [(ngModel)]="search" (ngModelChange)="search=$event" placeholder="Search expenses" aria-label="Search expenses" />
+      </label>
+    </div>
+    <span class="muted">{{ data?.totalCount ?? 0 }} shown</span>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Vendor</th><th>Invoice #</th><th>Mode</th><th class="num">GST</th><th class="num">Amount</th><th>Bill</th><th></th></tr></thead>
+    <tbody>
+      @for (e of rows; track e.id) {
+        <tr>
+          <td data-label="Date">{{ e.date | date:'dd MMM yyyy' }}</td>
+          <td data-label="Description"><strong>{{ e.description }}</strong>@if (e.note) { <div class="muted">{{ e.note }}</div> }</td>
+          <td data-label="Category">{{ e.category || '—' }}</td>
+          <td data-label="Vendor">{{ e.vendorName || '—' }}</td>
+          <td data-label="Invoice #">{{ e.invoiceNo || '—' }}</td>
+          <td data-label="Mode">{{ e.paymentMode || '—' }}</td>
+          <td class="num" data-label="GST">{{ e.gstAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td class="num" data-label="Amount"><strong>{{ e.amount | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+          <td data-label="Bill"><app-attachments ownerType="expense" [ownerId]="e.id" (changed)="load()" /></td>
+          <td class="row-actions" data-label="Actions"><button type="button" class="danger" (click)="remove(e)">Delete</button></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="10" class="muted">{{ loading ? 'Loading expenses...' : 'No expenses found.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

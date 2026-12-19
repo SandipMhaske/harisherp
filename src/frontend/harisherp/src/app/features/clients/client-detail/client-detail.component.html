@@ -1,0 +1,129 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>{{ client?.name || 'Customer' }}</h2></div>
+    <div class="spacer"></div>
+    @if (client) { <span class="badge ok">Customer</span> }
+    <a class="btn" routerLink="/clients">Back to clients</a>
+    @if (client) {
+      <a class="btn" routerLink="/invoices/new" [queryParams]="{ client: client.name }">New invoice</a>
+      <a class="btn" routerLink="/orders">New order</a>
+    }
+  </div>
+
+  @if (loading) {
+    <p class="muted">Loading customer…</p>
+  } @else if (error) {
+    <p class="message error" role="alert">{{ error }}</p>
+  } @else if (client) {
+    <div class="stats" style="margin-bottom:16px">
+      <app-kpi-card label="Total sales" [value]="money(totalSales)" hint="Tax invoices" />
+      <app-kpi-card label="Outstanding" [value]="money(outstanding)" hint="Unpaid balance" [tone]="outstanding > 0 ? 'warn' : 'default'" />
+      <app-kpi-card label="Receipts" [value]="money(receiptsTotal)" hint="Payments recorded" tone="ok" />
+      <app-kpi-card label="Orders" [value]="orders.length" [hint]="lastOrderDate ? ('Last ' + (lastOrderDate | date:'dd MMM yyyy')) : 'No orders yet'" />
+      @if (creditUtilization !== null) {
+        <app-kpi-card label="Credit used" [value]="creditUtilization + '%'" hint="Of approved limit" [tone]="creditUtilization > 80 ? 'warn' : 'default'" />
+      }
+    </div>
+
+    <div class="tabs">
+      @for (t of tabs; track t.key) {
+        <button type="button" [class.active]="tab === t.key" (click)="tab = t.key">{{ t.label }}</button>
+      }
+    </div>
+
+    @if (tab === 'overview') {
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+        <div class="card">
+          <h3>Contact</h3>
+          <div class="summary-line"><span class="muted">Phone</span><strong>{{ client.phone || '—' }}</strong></div>
+          <div class="summary-line"><span class="muted">Email</span><strong>{{ client.email || '—' }}</strong></div>
+          <div class="summary-line"><span class="muted">GSTIN</span><strong>{{ client.gstin || '—' }}</strong></div>
+          <div class="summary-line"><span class="muted">Address</span><strong>{{ client.address || '—' }}</strong></div>
+          <div class="summary-line"><span class="muted">City / PIN</span><strong>{{ client.city || '—' }} {{ client.pin }}</strong></div>
+          @if (client.creditLimit) {
+            <div class="summary-line"><span class="muted">Credit limit</span><strong>{{ money(client.creditLimit) }}</strong></div>
+          }
+        </div>
+
+        <div class="card">
+          <h3>Receivables aging</h3>
+          <table class="data-table">
+            <thead><tr><th>Bucket</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              @for (b of aging; track b.label) {
+                <tr><td data-label="Bucket">{{ b.label }}</td><td class="num" data-label="Amount">{{ money(b.amount) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @if (tab === 'invoices') {
+      <div class="card">
+        <h3>Invoices</h3>
+        <table class="data-table">
+          <thead><tr><th>Number</th><th>Date</th><th>Type</th><th class="num">Total</th><th class="num">Paid</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (i of invoices; track i.id) {
+              <tr>
+                <td data-label="Number"><strong><a [routerLink]="['/invoices', i.id]">{{ i.invoiceNumber }}</a></strong></td>
+                <td data-label="Date">{{ i.invoiceDate | date:'dd MMM yyyy' }}</td>
+                <td data-label="Type">{{ i.invoiceType }}</td>
+                <td class="num" data-label="Total">{{ i.total | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td class="num" data-label="Paid">{{ i.paidAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="Status"><span class="badge" [class.ok]="statusClass(i.paymentStatus) === 'ok'" [class.warn]="statusClass(i.paymentStatus) === 'warn'" [class.bad]="statusClass(i.paymentStatus) === 'bad'" [class.info]="statusClass(i.paymentStatus) === 'info'">{{ i.paymentStatus || 'unpaid' }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="muted">No invoices for this customer.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (tab === 'orders') {
+      <div class="card">
+        <h3>Sales orders</h3>
+        <table class="data-table">
+          <thead><tr><th>Order</th><th>Date</th><th class="num">Total</th><th>Status</th><th>Note</th></tr></thead>
+          <tbody>
+            @for (o of orders; track o.id) {
+              <tr>
+                <td data-label="Order"><strong>{{ o.orderNumber }}</strong></td>
+                <td data-label="Date">{{ o.orderDate | date:'dd MMM yyyy' }}</td>
+                <td class="num" data-label="Total">{{ o.total | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td data-label="Status"><span class="badge" [class.ok]="statusClass(o.status) === 'ok'" [class.warn]="statusClass(o.status) === 'warn'" [class.bad]="statusClass(o.status) === 'bad'" [class.info]="statusClass(o.status) === 'info'">{{ o.status }}</span></td>
+                <td data-label="Note">{{ o.note || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted">No orders for this customer.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (tab === 'payments') {
+      <div class="card">
+        <h3>Receipts</h3>
+        <table class="data-table">
+          <thead><tr><th>Receipt</th><th>Date</th><th>Mode</th><th>Reference</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+            @for (r of receipts; track r.id) {
+              <tr>
+                <td data-label="Receipt"><strong>{{ r.receiptNo || '—' }}</strong></td>
+                <td data-label="Date">{{ r.date | date:'dd MMM yyyy' }}</td>
+                <td data-label="Mode">{{ r.paymentMode || '—' }}</td>
+                <td data-label="Reference">{{ r.referenceNo || '—' }}</td>
+                <td class="num" data-label="Amount">{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted">No receipts for this customer.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

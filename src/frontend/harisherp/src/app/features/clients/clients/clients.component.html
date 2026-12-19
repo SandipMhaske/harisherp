@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h2>All Customers</h2>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn primary" routerLink="/clients/new">+ New</a>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="search-field">
+        <span class="search-icon" aria-hidden="true">&#9906;</span>
+        <input type="search" [(ngModel)]="search" placeholder="Search in Customers" aria-label="Search clients" />
+      </label>
+    </div>
+    <span class="muted">{{ filtered.length }} of {{ rows.length }}</span>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Name</th><th>Phone</th><th>GSTIN</th><th>City</th><th>State</th><th>Group</th><th>Route</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (c of filtered; track c.id) {
+        <tr>
+          <td data-label="Name"><strong><a [routerLink]="['/clients', c.id]">{{ c.name }}</a></strong></td>
+          <td data-label="Phone">{{ c.phone || '—' }}</td>
+          <td data-label="GSTIN">{{ c.gstin || '—' }}</td>
+          <td data-label="City">{{ c.city || '—' }}</td>
+          <td data-label="State">{{ c.state || '—' }}</td>
+          <td data-label="Group">{{ c.group || '—' }}</td>
+          <td data-label="Route">{{ c.route || '—' }}</td>
+          <td class="row-actions" data-label="Actions">
+            <button type="button" (click)="startEdit(c)">Edit</button>
+            <button type="button" class="danger" (click)="remove(c)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">{{ loading ? 'Loading…' : 'No clients found.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (editing) {
+  <div class="modal-backdrop" (click)="editing = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Edit client</h3>
+      <div class="grid">
+        <label class="field">Name <input [(ngModel)]="editing.name" /></label>
+        <label class="field">Phone <input [(ngModel)]="editing.phone" /></label>
+        <label class="field">Email <input type="email" [(ngModel)]="editing.email" /></label>
+        <label class="field">GSTIN <input [(ngModel)]="editing.gstin" /></label>
+        <label class="field" style="grid-column: span 2">Address <input [(ngModel)]="editing.address" /></label>
+        <label class="field">City <input [(ngModel)]="editing.city" /></label>
+        <label class="field">PIN <input [(ngModel)]="editing.pin" /></label>
+        <label class="field">State <input [(ngModel)]="editing.state" /></label>
+        <label class="field">Country <input [(ngModel)]="editing.country" /></label>
+        <label class="field">Group
+          <select [(ngModel)]="editing.group">
+            <option value="Retailer">Retailer</option>
+            <option value="Wholesaler">Wholesaler</option>
+            <option value="Dealer">Dealer</option>
+            <option value="Distributor">Distributor</option>
+            <option value="Direct Customer">Direct Customer</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label class="field">Route <input [(ngModel)]="editing.route" /></label>
+        <label class="field">Paper size
+          <select [(ngModel)]="editing.preferredPaperSize">
+            <option value="">Default</option>
+            <option value="A4">A4</option>
+            <option value="A5">A5</option>
+            <option value="80mm">80mm</option>
+          </select>
+        </label>
+        <label class="field">Currency <input [(ngModel)]="editing.preferredCurrency" placeholder="INR" /></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="editing.isSEZ" /> SEZ client</span></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="editing.autoPrint" /> Auto-print invoices</span></label>
+      </div>
+      <div class="row-actions" style="margin-top:14px">
+        <button class="primary" type="button" (click)="saveEdit()">Save</button>
+        <button type="button" (click)="editing = null">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,75 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Notifications</h2></div>
+    <div class="spacer"></div>
+    <div class="spacer row-actions">
+      <button type="button" class="btn" (click)="test()">Send test</button>
+      <button class="btn primary" type="button" (click)="run()">Run rules</button>
+    </div>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Recent alerts" [value]="alerts.length" hint="Stored in-app notifications" />
+    <app-kpi-card label="Web push" [value]="subscriptions.length" hint="Registered browser devices" />
+    <app-kpi-card label="ntfy" [value]="ntfyConfigured ? 'On' : 'Off'" hint="Server topic configured" [tone]="ntfyConfigured ? 'ok' : 'default'" />
+    <app-kpi-card label="VAPID" [value]="vapidKey ? 'On' : 'Off'" hint="Browser push signing key" [tone]="vapidKey ? 'ok' : 'default'" />
+  </div>
+
+  <div class="card">
+    <h3>Channels</h3>
+    <div class="grid">
+      <div>
+        <h4 style="margin:0 0 6px">VAPID public key</h4>
+        <p class="muted" style="word-break:break-all;margin:0">{{ vapidKey || 'Not configured' }}</p>
+      </div>
+      <div>
+        <h4 style="margin:0 0 6px">ntfy server push</h4>
+        <p class="muted" style="margin:0">{{ ntfyConfigured ? 'Configured' : 'Not configured' }}</p>
+        <p class="muted" style="font-size:.78rem;margin:4px 0 0">Set <code>Ntfy__Server</code>, <code>Ntfy__Topic</code>, optional <code>Ntfy__Token</code>; <code>Ntfy__BaseUrl</code> for click links.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Recent alerts</h3>
+    <table class="data-table">
+      <thead><tr><th>Kind</th><th>Title</th><th>Body</th><th>Sent</th></tr></thead>
+      <tbody>
+        @for (a of alerts; track a.id) {
+          <tr>
+            <td data-label="Kind"><span class="badge info">{{ a.kind }}</span></td>
+            <td data-label="Title"><strong>{{ a.title }}</strong></td>
+            <td data-label="Body">{{ a.body }}</td>
+            <td data-label="Sent">{{ a.sentAtUtc | date:'short' }}</td>
+          </tr>
+        } @empty { <tr><td colspan="4" class="muted">No alerts.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Push subscriptions</h3>
+    <form class="grid" (ngSubmit)="register()">
+      <label class="field">Endpoint <input name="endpoint" [(ngModel)]="endpoint" required /></label>
+      <label class="field">p256dh <input name="p256dh" [(ngModel)]="p256dh" required /></label>
+      <label class="field">auth <input name="auth" [(ngModel)]="auth" required /></label>
+      <button class="primary" type="submit" style="align-self:end">Register</button>
+    </form>
+    <table class="data-table" style="margin-top:12px">
+      <thead><tr><th>Endpoint</th><th>User agent</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        @for (s of subscriptions; track s.id) {
+          <tr>
+            <td class="muted" data-label="Endpoint">{{ s.endpoint }}</td>
+            <td data-label="User agent">{{ s.userAgent }}</td>
+            <td data-label="Created">{{ s.createdAtUtc | date:'short' }}</td>
+            <td class="row-actions" data-label="Actions"><button type="button" class="danger" (click)="remove(s.id)">Remove</button></td>
+          </tr>
+        } @empty { <tr><td colspan="4" class="muted">No subscriptions.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+</div>

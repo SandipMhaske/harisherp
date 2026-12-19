@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HarishERP Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --bs-primary: #2563eb;
+            --bs-primary-rgb: 37, 99, 235;
+            --bs-link-color: #1d4ed8;
+            --bs-link-hover-color: #1e40af;
+            --bs-border-radius: 10px;
+            --bs-border-color: #e2e8f0;
+            --bs-body-bg: #f4f7fb;
+            --bs-body-color: #0f172a;
+        }
+        body {
+            background-color: #f4f7fb;
+            color: #0f172a;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+        /* Sidebar */
+        .sidebar { min-height: 100vh; background: #14243a; width: 248px; }
+        .sidebar .nav-link { color: #cbd5e1; padding: 9px 14px; border-radius: 7px; margin: 2px 10px; font-size: .9rem; }
+        .sidebar .nav-link:hover { background: #203650; color: #fff; }
+        .sidebar .nav-link.active { background: rgba(37, 99, 235, .28); color: #fff; box-shadow: inset 3px 0 0 #60a5fa; }
+        .sidebar .brand {
+            color: #fff; font-size: 1.1rem; font-weight: 700; padding: 18px 14px 14px;
+            border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 10px;
+        }
+        .sidebar .nav-link.btn-link { color: #cbd5e1; }
+        /* Main content */
+        .main-content { padding: 24px; }
+        .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        .page-head h2 { margin: 0; font-size: 1.4rem; font-weight: 650; }
+        /* Cards */
+        .card { border: 1px solid #e2e8f0 !important; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 16px rgba(15,23,42,.04); border-radius: 10px; }
+        .card-header { background: #fff; border-bottom: 1px solid #e2e8f0; font-weight: 600; padding: 12px 16px; }
+        .card-header h5, .card-header h4 { font-size: 1rem; }
+        .stat-card { border-left: 4px solid var(--bs-primary) !important; }
+        .stat-card h2 { font-size: 1.5rem; font-weight: 700; }
+        /* Tables */
+        .table { vertical-align: middle; margin-bottom: 0; }
+        .table thead th { background: #f8fafc; color: #334155; font-size: .8rem; font-weight: 600; white-space: nowrap; border-bottom: 1px solid #e2e8f0; }
+        .table td { border-color: #eef2f7; font-size: .875rem; }
+        .table-hover tbody tr:hover { background-color: #f8fafc; }
+        /* Buttons */
+        .btn-primary {
+            --bs-btn-bg: #2563eb; --bs-btn-border-color: #2563eb;
+            --bs-btn-hover-bg: #1d4ed8; --bs-btn-hover-border-color: #1d4ed8;
+            --bs-btn-active-bg: #1e40af; --bs-btn-active-border-color: #1e40af;
+            --bs-btn-disabled-bg: #2563eb; --bs-btn-disabled-border-color: #2563eb;
+        }
+        .btn { border-radius: 6px; font-weight: 600; }
+        /* Forms */
+        .form-control, .form-select { border-color: #cbd5e1; border-radius: 6px; }
+        .form-control:focus, .form-select:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+        .form-label { font-size: .85rem; font-weight: 600; color: #334155; }
+        /* Badges + alerts */
+        .badge { font-weight: 600; }
+        .bg-primary { background-color: var(--bs-primary) !important; }
+        .alert { border-radius: 8px; border: 1px solid transparent; }
+        /* Focus */
+        :focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .sidebar { min-height: auto; width: 100%; }
+            .main-content { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 sidebar" aria-label="Main navigation">
+                <div class="brand">
+                    <i class="bi bi-building"></i> HarishERP
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Admin" asp-controller="Users" asp-action="Index">
+                            <i class="bi bi-people"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Admin" asp-controller="Roles" asp-action="Index">
+                            <i class="bi bi-shield-check"></i> Roles
+                        </a>
+                    </li>
+                    <li class="nav-item mt-3">
+                        <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="nav-link btn btn-link text-start w-100" style="color: #e0e0e0;">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto main-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

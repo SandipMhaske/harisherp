@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="h3 mb-3">Dashboard</h1>
+<div class="row mb-4 g-3">
+    <div class="col-md-3 col-6">
+        <div class="card stat-card h-100"><div class="card-body">
+            <p class="text-muted mb-1">Total Users</p>
+            <p class="h2 mb-0">@ViewBag.TotalUsers</p>
+        </div></div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stat-card h-100"><div class="card-body">
+            <p class="text-muted mb-1">Active Users</p>
+            <p class="h2 mb-0">@ViewBag.ActiveUsers</p>
+        </div></div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stat-card h-100"><div class="card-body">
+            <p class="text-muted mb-1">Tenant Users</p>
+            <p class="h2 mb-0">@ViewBag.TenantUsers</p>
+        </div></div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stat-card h-100"><div class="card-body">
+            <p class="text-muted mb-1">Active Sessions</p>
+            <p class="h2 mb-0">@ViewBag.ActiveSessions</p>
+            <div class="small text-muted">@ViewBag.TotalRoles roles</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Recent Users</h2>
+        <a asp-controller="Users" asp-action="Index" class="btn btn-sm btn-outline-primary">Manage users</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Tenant</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in ViewBag.RecentUsers)
+                {
+                    <tr>
+                        <td>@user.UserName</td>
+                        <td>@user.Name</td>
+                        <td>@(string.IsNullOrWhiteSpace(user.TenantKey) ? "platform" : user.TenantKey)</td>
+                        <td>@user.Role</td>
+                        <td>@if (user.Active) { <span class="badge bg-success">Active</span> } else { <span class="badge bg-danger">Inactive</span> }</td>
+                        <td>@user.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

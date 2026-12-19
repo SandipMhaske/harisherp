@@ -1,0 +1,23 @@
+<div class="page">
+  <div class="page-head"><h2>Print templates</h2><span class="muted">{{ rows.length }} total</span></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card">
+    <h3>New template</h3>
+    <div class="grid">
+      <label class="field">Name <input [(ngModel)]="name" /></label>
+      <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="isDefault" /> Default</span></label>
+      <label class="field" style="grid-column: span 2">Content <textarea rows="6" [(ngModel)]="content"></textarea></label>
+    </div>
+    <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="create()">Add template</button></div>
+  </div>
+  <table>
+    <thead><tr><th>Name</th><th>Default</th><th>Content</th><th></th></tr></thead>
+    <tbody>
+      @for (t of rows; track t.id) {
+        <tr><td><strong>{{ t.name }}</strong></td><td>{{ t.isDefault ? 'Yes' : '—' }}</td><td class="muted">{{ (t.content || '').slice(0,120) }}</td>
+          <td><button type="button" class="danger" (click)="remove(t)">Delete</button></td></tr>
+      } @empty { <tr><td colspan="4" class="muted">No templates.</td></tr> }
+    </tbody>
+  </table>
+</div>

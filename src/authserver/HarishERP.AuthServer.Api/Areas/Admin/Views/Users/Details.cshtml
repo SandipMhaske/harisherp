@@ -1,0 +1,106 @@
+@model HarishERP.AuthServer.Models.AppUser
+@{
+    ViewData["Title"] = "User Details";
+    var roles = ViewBag.Roles as IList<string>;
+    var allRoles = ViewBag.AllRoles as IList<string>;
+    var claims = ViewBag.Claims as IList<System.Security.Claims.Claim>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-person"></i> User: @Model.Name</h2>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">User Information</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8">@Model.Name</dd>
+                    <dt class="col-sm-4">Username</dt>
+                    <dd class="col-sm-8">@Model.UserName</dd>
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Email) ? "-" : Model.Email)</dd>
+                    <dt class="col-sm-4">Tenant</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.TenantKey) ? "platform" : Model.TenantKey)</dd>
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Active) { <span class="badge bg-success">Active</span> } else { <span class="badge bg-danger">Inactive</span> }
+                    </dd>
+                    <dt class="col-sm-4">Email Confirmed</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.EmailConfirmed) { <span class="badge bg-success">Yes</span> } else { <span class="badge bg-warning">No</span> }
+                    </dd>
+                    <dt class="col-sm-4">Created</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between">
+                <span>Roles</span>
+                <a asp-action="ManageRoles" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Manage
+                </a>
+            </div>
+            <div class="card-body">
+                @if (roles != null && roles.Any())
+                {
+                    foreach (var role in roles)
+                    {
+                        <span class="badge bg-primary me-1">@role</span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">No roles assigned</span>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between">
+                <span>Claims</span>
+                <a asp-action="ManageClaims" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Manage
+                </a>
+            </div>
+            <div class="card-body">
+                @if (claims != null && claims.Any())
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var claim in claims)
+                        {
+                            <li><strong>@claim.Type:</strong> @claim.Value</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <span class="text-muted">No claims assigned</span>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Actions</div>
+            <div class="card-body">
+                <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-key"></i> Reset Password
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

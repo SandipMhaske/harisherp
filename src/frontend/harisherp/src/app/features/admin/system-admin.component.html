@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>System &amp; config</h2></div>
+    <div class="spacer"></div>
+    <span class="badge" [class.ok]="control?.status === 'ok'" [class.warn]="!control?.status">{{ control?.status || 'unknown' }}</span>
+    <button class="btn" type="button" (click)="backup()">Request backup</button>
+  </div>
+
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+
+  <div class="stats" style="margin-bottom:16px">
+    <div class="stat"><div class="label">Application</div><div class="value">{{ version?.name || 'HarishERP' }}</div><div class="hint">Deployed build</div></div>
+    <div class="stat"><div class="label">API version</div><div class="value">{{ version?.version || control?.version || '—' }}</div><div class="hint">/api/version</div></div>
+    <div class="stat"><div class="label">Config scope</div><div class="value" style="font-size:1rem">{{ config?.tenantKey || 'single tenant' }}</div><div class="hint">Resolved from server auth</div></div>
+    <div class="stat"><div class="label">Template</div><div class="value" style="font-size:1rem">{{ config?.templateKey || '—' }}</div><div class="hint">{{ config?.templateVersion || 'not resolved' }}</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Effective configuration</h3>
+    @if (config?.error) {
+      <p class="message error" role="alert">{{ config.error }}@if (config.code) { <span class="muted"> ({{ config.code }})</span> }</p>
+      <p class="muted">Effective configuration preview requires the optional platform database connection for this deployment.</p>
+    } @else if (config) {
+      <div class="summary-line"><span class="muted">Package</span><strong>{{ config.packageKey || '—' }}</strong></div>
+      <div class="summary-line"><span class="muted">Tenant configuration version</span><strong>{{ config.tenantConfigurationVersion || '—' }}</strong></div>
+      <div class="summary-line">
+        <span class="muted">Modules</span>
+        <span class="badge" [class.ok]="config.modules?.matches" [class.warn]="!config.modules?.matches">{{ config.modules?.matches ? 'match template' : 'overridden' }}</span>
+      </div>
+      <div class="summary-line">
+        <span class="muted">Settings</span>
+        <span class="badge" [class.ok]="config.settings?.matches" [class.warn]="!config.settings?.matches">{{ config.settings?.matches ? 'match template' : 'overridden' }}</span>
+      </div>
+      @if (config.differences?.length) {
+        <p class="muted" style="margin-bottom:0">Overrides: {{ config.differences.join(', ') }}</p>
+      }
+      <details style="margin-top:10px">
+        <summary class="muted">Show resolved JSON</summary>
+        <pre style="overflow:auto;max-height:50vh">{{ config | json }}</pre>
+      </details>
+    } @else {
+      <p class="muted" style="margin:0">Loading configuration…</p>
+    }
+  </div>
+
+  <div class="card">
+    <h3>Backup</h3>
+    <p class="muted" style="margin-top:0">In-app backup is not implemented. SQL Server scheduled backups are configured on the host (see deployment docs).</p>
+    @if (backupResult) {
+      <details>
+        <summary class="muted">Last backup response</summary>
+        <pre>{{ backupResult | json }}</pre>
+      </details>
+    }
+  </div>
+</div>

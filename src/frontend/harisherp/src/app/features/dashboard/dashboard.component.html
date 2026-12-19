@@ -1,0 +1,176 @@
+<div class="page dashboard">
+  <header class="dash-head">
+    <div>
+      <h2>{{ greeting }}</h2>
+      <p class="muted">{{ today | date:'fullDate' }} · here is the business at a glance.</p>
+    </div>
+    <div class="dash-actions">
+      <span class="muted">Updated {{ lastUpdated | date:'dd MMM, HH:mm' }}</span>
+      <button type="button" (click)="load()">Refresh</button>
+      <a class="btn primary" routerLink="/invoices/new">New invoice</a>
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="message error" role="alert">{{ error }}</p>
+  }
+
+  @if (data) {
+    <section class="stats" aria-label="Business totals">
+      <a class="stat" routerLink="/invoices">
+        <div class="label">Sales billed</div>
+        <div class="value">{{ data.totalSales | currency:'INR':'symbol':'1.0-0' }}</div>
+        <div class="hint">{{ data.invoiceCount }} invoice{{ data.invoiceCount === 1 ? '' : 's' }} · view</div>
+      </a>
+      <a class="stat" routerLink="/receipts">
+        <div class="label">Collected</div>
+        <div class="value ok">{{ data.receiptTotal | currency:'INR':'symbol':'1.0-0' }}</div>
+        <div class="hint">{{ collectionRate }}% of billed · view</div>
+      </a>
+      <a class="stat" routerLink="/invoices" [queryParams]="{ status: 'open' }">
+        <div class="label">Outstanding</div>
+        <div class="value {{ outstanding > 0 ? 'warn' : '' }}">{{ outstanding | currency:'INR':'symbol':'1.0-0' }}</div>
+        <div class="hint">Unpaid customer balance · view</div>
+      </a>
+      <a class="stat" routerLink="/reports">
+        <div class="label">GST collected</div>
+        <div class="value">{{ data.totalTax | currency:'INR':'symbol':'1.0-0' }}</div>
+        <div class="hint">On taxable sales · view</div>
+      </a>
+      <a class="stat" routerLink="/expenses">
+        <div class="label">Expenses</div>
+        <div class="value">{{ data.expenseTotal | currency:'INR':'symbol':'1.0-0' }}</div>
+        <div class="hint">Recorded spend · view</div>
+      </a>
+      <a class="stat" routerLink="/products">
+        <div class="label">Stock on hand</div>
+        <div class="value">{{ data.totalStock | number:'1.0-2' }}</div>
+        <div class="hint">{{ data.productCount }} product{{ data.productCount === 1 ? '' : 's' }} · view</div>
+      </a>
+      <a class="stat" routerLink="/clients">
+        <div class="label">Clients</div>
+        <div class="value">{{ data.clientCount }}</div>
+        <div class="hint">Active accounts · view</div>
+      </a>
+    </section>
+  } @else if (!error) {
+    <div class="stats" aria-hidden="true">
+      @for (n of [1,2,3,4,5,6,7]; track n) {
+        <div class="stat skeleton"></div>
+      }
+    </div>
+  }
+
+  @if (!hasActivity && data) {
+    <div class="card first-run">
+      <div>
+        <h3>Start with your first invoice</h3>
+        <p class="muted">Add clients and products first, then bill. Stock and GST reports update automatically.</p>
+      </div>
+      <div class="row-actions">
+        <a class="btn" routerLink="/clients/new">Add client</a>
+        <a class="btn" routerLink="/products/new">Add product</a>
+        <a class="btn primary" routerLink="/invoices/new">Create invoice</a>
+      </div>
+    </div>
+  }
+
+  <div class="dash-grid">
+    <section class="card action-card">
+      <div class="page-head" style="margin-bottom:8px">
+        <h3 style="margin:0">Operational alerts</h3>
+        <span class="badge" [class.warn]="alertCount > 0" [class.ok]="alertCount === 0">{{ alertCount }} active</span>
+        <a class="btn spacer" routerLink="/expiry">Open expiry</a>
+      </div>
+      <div class="action-list">
+        <a class="action" routerLink="/expiry">
+          <span><strong>Expired batches</strong><small>Needs review or disposal</small></span>
+          <span class="badge bad">{{ alerts.expired.length || 0 }}</span>
+        </a>
+        <a class="action" routerLink="/expiry">
+          <span><strong>Expiring soon</strong><small>Within alert window</small></span>
+          <span class="badge warn">{{ alerts.expiring.length || 0 }}</span>
+        </a>
+        <a class="action" routerLink="/invoices" [queryParams]="{ status: 'open' }">
+          <span><strong>Outstanding invoices</strong><small>Unpaid customer balance</small></span>
+          <span class="badge" [class.warn]="outstanding > 0">{{ outstanding | currency:'INR':'symbol':'1.0-0' }}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card action-card">
+      <div class="page-head" style="margin-bottom:8px">
+        <h3 style="margin:0">Business snapshot</h3>
+        <a class="btn spacer" routerLink="/reports">Reports</a>
+      </div>
+      <div class="action-list">
+        <div class="action"><span><strong>Collection rate</strong><small>Collected vs billed</small></span><strong>{{ collectionRate }}%</strong></div>
+        <div class="action"><span><strong>Invoices</strong><small>Total billed documents</small></span><strong>{{ data?.invoiceCount || 0 }}</strong></div>
+        <div class="action"><span><strong>Products / stock</strong><small>Catalog and on-hand units</small></span><strong>{{ data?.productCount || 0 }} / {{ data?.totalStock || 0 }}</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="page-head" style="margin-bottom:8px">
+      <h3 style="margin:0">Sales trend</h3>
+      <span class="muted spacer">Last 30 days</span>
+      <a class="btn" routerLink="/reports">Reports</a>
+    </div>
+    <p class="muted" style="margin:0 0 10px">
+      {{ trendTotal | currency:'INR':'symbol':'1.0-0' }} billed · peak day {{ trendPeak | currency:'INR':'symbol':'1.0-0' }}
+    </p>
+    <div class="trend" role="img"
+         [attr.aria-label]="'Daily sales for the last 30 days. Total ' + (trendTotal | currency:'INR':'symbol':'1.0-0') + ', peak day ' + (trendPeak | currency:'INR':'symbol':'1.0-0') + '.'">
+      @for (d of trend; track d.date) {
+        <div class="bar-wrap" [attr.title]="(d.date | date:'dd MMM') + ': ' + (d.total | currency:'INR':'symbol':'1.0-0')">
+          <div class="bar" [style.height]="barHeight(d.total)" [class.empty]="d.total === 0"></div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="page-head" style="margin-bottom:8px">
+      <h3 style="margin:0">Recent invoices</h3>
+      <a class="btn spacer" routerLink="/invoices">All invoices</a>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Number</th><th>Client</th><th>Date</th><th class="num">Total</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        @for (i of recent; track i.id) {
+          <tr>
+            <td data-label="Number"><strong><a [routerLink]="['/invoices', i.id]">{{ i.invoiceNumber }}</a></strong></td>
+            <td data-label="Client">{{ i.clientName || '—' }}</td>
+            <td data-label="Date">{{ i.invoiceDate | date:'dd MMM yyyy' }}</td>
+            <td class="num" data-label="Total">{{ i.total | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td data-label="Status"><span class="badge" [class.ok]="statusClass(i.paymentStatus) === 'ok'" [class.warn]="statusClass(i.paymentStatus) === 'warn'" [class.bad]="statusClass(i.paymentStatus) === 'bad'" [class.info]="statusClass(i.paymentStatus) === 'info'">{{ i.paymentStatus || 'unpaid' }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No invoices yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dash-grid" style="margin-top:16px">
+    @for (group of actionGroups; track group.title) {
+      <section class="card action-card">
+        <h3>{{ group.title }}</h3>
+        <div class="action-list">
+          @for (action of group.items; track action.route) {
+            <a class="action" [routerLink]="action.route">
+              <span>
+                <strong>{{ action.label }}</strong>
+                <small>{{ action.hint }}</small>
+              </span>
+              <span class="arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>

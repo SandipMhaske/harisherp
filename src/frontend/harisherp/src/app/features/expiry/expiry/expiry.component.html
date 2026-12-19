@@ -1,0 +1,82 @@
+<div class="page">
+  <div class="page-head">
+    <div><h2>Expiry Management</h2></div>
+    <div class="spacer"></div>
+    <button class="btn" type="button" (click)="showSettings = !showSettings">{{ showSettings ? 'Hide settings' : 'Expiry settings' }}</button>
+  </div>
+
+  @if (message) { <p class="message" role="status">{{ message }}</p> }
+
+  @if (showSettings) {
+    <div class="card">
+      <h3>Expiry settings</h3>
+      <div class="grid">
+        <label class="field">Near-expiry warning (days) <input type="number" min="0" [(ngModel)]="settings.warningDays" /></label>
+        <label class="field">Minimum saleable shelf life (days, 0 = off) <input type="number" min="0" [(ngModel)]="settings.minSaleableDays" /></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="settings.blockExpiredSales" /> Block expired-batch sales</span></label>
+        <label class="field"><span>&nbsp;</span><span><input type="checkbox" [(ngModel)]="settings.fefoEnabled" /> FEFO auto-allocation on sales</span></label>
+      </div>
+      <div class="row-actions" style="margin-top:12px">
+        <button class="primary" type="button" (click)="saveSettings()">Save settings</button>
+      </div>
+    </div>
+  }
+
+  <div class="stats" style="margin-bottom:16px">
+    <app-kpi-card label="Batches" [value]="summary.total" hint="In this list" />
+    <app-kpi-card label="Expiring soon" [value]="summary.expiring" hint="Inside warning window" [tone]="summary.expiring ? 'warn' : 'default'" />
+    <app-kpi-card label="Expired" [value]="summary.expired" hint="Remove from sale" [tone]="summary.expired ? 'bad' : 'default'" />
+    <app-kpi-card label="Blocked" [value]="summary.blocked" hint="Held from allocation" />
+    <app-kpi-card label="Cost at risk" [value]="money(summary.atRisk)" hint="Expired + expiring value" />
+  </div>
+
+  <div class="list-toolbar">
+    <div class="list-filters">
+      <label class="search-field">
+        <span class="search-icon" aria-hidden="true">&#9906;</span>
+        <input type="search" placeholder="Search batches" aria-label="Search batches" [(ngModel)]="search" />
+      </label>
+    </div>
+  </div>
+
+  <div class="tabs">
+    @for (option of statuses; track option[0]) {
+      <button type="button" [class.active]="statusFilter === option[0]" (click)="statusFilter = option[0]">{{ option[1] }}</button>
+    }
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Product</th><th>Batch</th><th>MFG</th><th>Expiry</th><th>Days left</th>
+        <th class="num">Avail</th><th class="num">Cost value</th><th>Supplier</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of rows(); track b.id) {
+        <tr>
+          <td data-label="Product">{{ b.productName }}</td>
+          <td data-label="Batch">{{ b.batchNumber || '—' }}</td>
+          <td data-label="MFG">{{ b.manufacturingDate || '—' }}</td>
+          <td data-label="Expiry">{{ b.expiryDate || '—' }}</td>
+          <td data-label="Days left" [class.warning]="b.days !== null && b.days <= settings.warningDays">
+            {{ b.days === null ? '—' : b.days < 0 ? 'Expired ' + (-b.days) + 'd ago' : b.days === 0 ? 'Today' : b.days + 'd' }}
+          </td>
+          <td class="num" data-label="Avail">{{ b.qty }}</td>
+          <td class="num" data-label="Cost value">{{ money(b.costValue) }}</td>
+          <td data-label="Supplier">{{ b.supplierName || '—' }}</td>
+          <td data-label="Status"><span class="badge" [class.ok]="b.status === 'VALID'" [class.warn]="b.status === 'EXPIRING_SOON' || b.status === 'EXPIRING_TODAY'" [class.bad]="b.status === 'EXPIRED'" [class.info]="b.status === 'BLOCKED' || b.status === 'QUARANTINED'">{{ label(b.status) }}</span></td>
+          <td class="row-actions" data-label="Actions">
+            <button type="button" (click)="toggleBlock(b)">{{ b.blocked ? 'Unblock' : 'Block' }}</button>
+            <button type="button" (click)="quantityAction(b, 'write-off')">Write off</button>
+            <button type="button" (click)="quantityAction(b, 'damage')">Damage</button>
+            <button type="button" (click)="quantityAction(b, 'supplier-return')">Return</button>
+            <button type="button" class="danger" (click)="deleteEmpty(b)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="10" class="muted">No batches match the current filter.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

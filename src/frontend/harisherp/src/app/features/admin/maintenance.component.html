@@ -1,0 +1,23 @@
+<div class="page">
+  <div class="page-head"><div><h2>Maintenance</h2></div></div>
+  @if (message) { <p class="message ok" role="status">{{ message }}</p> }
+  @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+  <div class="card">
+    <h3>Reconcile stock from batches</h3>
+    <p class="muted">POST /api/reconcile-stock — recompute product stock from saleable batches. Products without batches keep manual stock.</p>
+    <label class="field"><span><input type="checkbox" [(ngModel)]="apply" /> Apply changes (write + record moves)</span></label>
+    <div class="row-actions" style="margin-top:12px"><button class="primary" type="button" (click)="reconcileStock()">{{ apply ? 'Reconcile & apply' : 'Preview' }}</button></div>
+    <pre style="margin-top:12px;overflow:auto;max-height:40vh">{{ stockResult | json }}</pre>
+  </div>
+  <div class="card">
+    <h3>Reconcile bill payments</h3>
+    <p class="muted">POST /api/reconcile-bill-payments — recompute paidAmount + paymentStatus from invoice payments.</p>
+    <button class="primary" type="button" (click)="reconcilePayments()">Reconcile</button>
+    <pre style="margin-top:12px">{{ paymentsResult | json }}</pre>
+  </div>
+  <div class="card">
+    <h3>Export data</h3>
+    <p class="muted">GET /api/export — download a JSON snapshot (clients, products, invoices, purchases, expenses, receipts, orders, returns, deliveries, employees).</p>
+    <button class="primary" type="button" (click)="export()">Download export</button>
+  </div>
+</div>
