@@ -11,7 +11,13 @@
     "start:salesman": "ng serve harisherp-salesman",
     "start:delivery": "ng serve harisherp-delivery",
     "build:salesman": "ng build harisherp-salesman",
-    "build:delivery": "ng build harisherp-delivery"
+    "build:delivery": "ng build harisherp-delivery",
+    "build:salesman:mobile": "ng build harisherp-salesman",
+    "build:delivery:mobile": "ng build harisherp-delivery",
+    "cap:salesman": "npx cap --config capacitor.salesman.config.ts",
+    "cap:delivery": "npx cap --config capacitor.delivery.config.ts",
+    "mobile:salesman:sync": "npm run build:salesman:mobile && npx cap sync android --config capacitor.salesman.config.ts",
+    "mobile:delivery:sync": "npm run build:delivery:mobile && npx cap sync android --config capacitor.delivery.config.ts"
   },
   "private": true,
   "dependencies": {
@@ -34,6 +40,9 @@
     "@angular-devkit/build-angular": "^21.2.31",
     "@angular/cli": "^21.2.31",
     "@angular/compiler-cli": "^21.2.26",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@playwright/test": "^1.65.1",
     "@types/jasmine": "~5.1.0",
     "jasmine-core": "~5.6.0",
