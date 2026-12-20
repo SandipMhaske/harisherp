@@ -24,7 +24,7 @@ npx cap add android --config capacitor.salesman.config.ts
 npx cap add android --config capacitor.delivery.config.ts
 ```
 
-Use separate native project folders per app (rename/move the generated `android` folder after each add, or use Capacitor's `--config` with distinct project roots) before adding the second app. If you prefer, generate and maintain each mobile app in its own workspace checkout.
+Each config uses its own native folder (`android-salesman`, `android-delivery`), so both apps can live in one workspace.
 
 ## Sync and open
 
