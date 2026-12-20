@@ -14,10 +14,12 @@
     "build:delivery": "ng build harisherp-delivery",
     "build:salesman:mobile": "ng build harisherp-salesman",
     "build:delivery:mobile": "ng build harisherp-delivery",
-    "cap:salesman": "npx cap --config capacitor.salesman.config.ts",
-    "cap:delivery": "npx cap --config capacitor.delivery.config.ts",
-    "mobile:salesman:sync": "npm run build:salesman:mobile && npx cap sync android --config capacitor.salesman.config.ts",
-    "mobile:delivery:sync": "npm run build:delivery:mobile && npx cap sync android --config capacitor.delivery.config.ts"
+    "mobile:salesman:sync": "npm run build:salesman:mobile && npm run cap:use:salesman && npx cap sync android",
+    "mobile:delivery:sync": "npm run build:delivery:mobile && npm run cap:use:delivery && npx cap sync android",
+    "cap:use:salesman": "node -e \"require('fs').copyFileSync('capacitor.salesman.config.ts','capacitor.config.ts')\"",
+    "cap:use:delivery": "node -e \"require('fs').copyFileSync('capacitor.delivery.config.ts','capacitor.config.ts')\"",
+    "mobile:salesman:open": "npm run cap:use:salesman && npx cap open android",
+    "mobile:delivery:open": "npm run cap:use:delivery && npx cap open android"
   },
   "private": true,
   "dependencies": {

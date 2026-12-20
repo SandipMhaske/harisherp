@@ -39,6 +39,13 @@ yarn-error.log
 testem.log
 /typings
 
+# Capacitor (generated/selected)
+capacitor.config.ts
+/android-salesman
+/android-delivery
+/ios-salesman
+/ios-delivery
+
 # System files
 .DS_Store
 Thumbs.db

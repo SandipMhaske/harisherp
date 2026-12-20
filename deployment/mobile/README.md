@@ -31,10 +31,10 @@ Each config uses its own native folder (`android-salesman`, `android-delivery`),
 ```powershell
 cd src/frontend/harisherp
 npm run mobile:salesman:sync
-npx cap open android --config capacitor.salesman.config.ts
+npm run mobile:salesman:open
 ```
 
-For Delivery, use `mobile:delivery:sync` and `capacitor.delivery.config.ts`.
+For Delivery, use `mobile:delivery:sync` and `mobile:delivery:open`. The scripts copy the matching Capacitor config to `capacitor.config.ts` (Capacitor CLI v9 has no `--config` flag).
 
 ## Live reload (dev)
 
