@@ -1,14 +1,17 @@
-version: "3.8"
+name: harisherp
 
+# Local development/demo stack only (HTTP, Development mode, development OpenIddict
+# signing keys that rotate on every AuthServer restart). Do not expose to untrusted
+# networks or use as production; see deployment/docker/README.md.
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
-      MSSQL_SA_PASSWORD: ${HARISHERP_SA_PASSWORD:?Set HARISHERP_SA_PASSWORD before running compose}
+      MSSQL_SA_PASSWORD: ${HARISHERP_SA_PASSWORD:?Set HARISHERP_SA_PASSWORD in the shell or root .env before running docker compose}
       ACCEPT_EULA: "Y"
       MSSQL_PID: Express
-    ports:
-      - "1433:1433"
+    expose:
+      - "1433"
     volumes:
       - harishsql_data:/var/opt/mssql
     healthcheck:
@@ -16,6 +19,38 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    restart: unless-stopped
+
+  authserver:
+    build:
+      context: .
+      dockerfile: src/authserver/Dockerfile
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__AuthConnection: "Server=sqlserver,1433;Database=AuthServer;User Id=SA;Password=${HARISHERP_SA_PASSWORD:?Set HARISHERP_SA_PASSWORD in the shell or root .env before running docker compose};TrustServerCertificate=True"
+      Jwt__Key: ${HARISHERP_JWT_KEY:-dev-only-jwt-key-change-before-any-real-deployment}
+      Jwt__Issuer: HarishERP
+      Jwt__Audience: HarishERP
+      AngularAppUrl: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}
+      OpenIddict__Issuer: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}
+      OpenIddict__ApiClientSecret: ${HARISHERP_API_CLIENT_SECRET:-dev-only-openiddict-api-secret-change-me}
+      OpenIddict__SpaRedirectUris__0: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}/auth/callback
+      OpenIddict__SpaRedirectUris__1: ${HARISHERP_SALESMAN_ORIGIN:-http://localhost:8081}/auth/callback
+      OpenIddict__SpaRedirectUris__2: ${HARISHERP_DELIVERY_ORIGIN:-http://localhost:8082}/auth/callback
+      OpenIddict__SpaPostLogoutRedirectUris__0: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}/
+      OpenIddict__SpaPostLogoutRedirectUris__1: ${HARISHERP_SALESMAN_ORIGIN:-http://localhost:8081}/
+      OpenIddict__SpaPostLogoutRedirectUris__2: ${HARISHERP_DELIVERY_ORIGIN:-http://localhost:8082}/
+      Cors__AllowedOrigins__0: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}
+      Cors__AllowedOrigins__1: ${HARISHERP_SALESMAN_ORIGIN:-http://localhost:8081}
+      Cors__AllowedOrigins__2: ${HARISHERP_DELIVERY_ORIGIN:-http://localhost:8082}
+      Database__AutoMigrate: "true"
+    expose:
+      - "8080"
+    restart: unless-stopped
 
   harisherp-api:
     build:
@@ -24,16 +59,43 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      authserver:
+        condition: service_started
     environment:
-      ConnectionStrings__Default: "Server=sqlserver,1433;Database=HarishERP;User=SA;Password=${HARISHERP_SA_PASSWORD:?Set HARISHERP_SA_PASSWORD before running compose};TrustServerCertificate=True;"
-      Jwt__Key: ${HARISHERP_JWT_KEY:?Set HARISHERP_JWT_KEY before running compose}
-      AuthServer__Issuer: ${HARISHERP_AUTH_ISSUER:?Set HARISHERP_AUTH_ISSUER (public AuthServer URL) before running compose}
-      Cors__AllowedOrigins__0: ${HARISHERP_APP_ORIGIN:?Set HARISHERP_APP_ORIGIN (public SPA origin) before running compose}
-      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=HarishERP;User Id=SA;Password=${HARISHERP_SA_PASSWORD:?Set HARISHERP_SA_PASSWORD in the shell or root .env before running docker compose};TrustServerCertificate=True;MultipleActiveResultSets=True"
+      Jwt__Key: ${HARISHERP_JWT_KEY:-dev-only-jwt-key-change-before-any-real-deployment}
+      Jwt__Issuer: HarishERP
+      Jwt__Audience: HarishERP
+      AuthServer__Issuer: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}
+      AuthServer__JwksUrl: http://authserver:8080/.well-known/jwks
+      AuthServer__Audience: harisherp-api
+      AngularAppUrl: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}
+      Cors__AllowedOrigins__0: ${HARISHERP_APP_ORIGIN:-http://localhost:8080}
+      Cors__AllowedOrigins__1: ${HARISHERP_SALESMAN_ORIGIN:-http://localhost:8081}
+      Cors__AllowedOrigins__2: ${HARISHERP_DELIVERY_ORIGIN:-http://localhost:8082}
+      Attachments__Root: /data/uploads
+      Database__AutoMigrate: "true"
+    volumes:
+      - harishuploads:/data/uploads
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile.web
+    depends_on:
+      - authserver
+      - harisherp-api
     ports:
-      - "5100:8080"
+      - "8080:80"
+      - "8081:81"
+      - "8082:82"
     restart: unless-stopped
 
 volumes:
   harishsql_data:
+  harishuploads:

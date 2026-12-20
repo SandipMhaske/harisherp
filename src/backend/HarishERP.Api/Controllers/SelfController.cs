@@ -1,10 +1,8 @@
 using HarishERP.Api.Authorization;
 using HarishERP.Api.Services;
 using HarishERP.Domain.Entities;
-using HarishERP.Infrastructure.Identity;
 using HarishERP.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,23 +15,22 @@ namespace HarishERP.Api.Controllers;
 public sealed class SelfController : ControllerBase
 {
     private readonly AppDbContext _db;
-    private readonly UserManager<ApplicationUser> _users;
     private readonly IErpPolicyService? _policies;
 
-    public SelfController(AppDbContext db, UserManager<ApplicationUser> users, IErpPolicyService? policies = null)
+    public SelfController(AppDbContext db, IErpPolicyService? policies = null)
     {
         _db = db;
-        _users = users;
         _policies = policies;
     }
+
+    private Guid? CurrentEmployeeId() =>
+        Guid.TryParse(User.FindFirst("employee_id")?.Value, out var id) ? id : null;
 
     [RequirePermission("self.view")]
     [HttpGet]
     public async Task<IActionResult> Me([FromQuery] Guid? employeeId, CancellationToken ct)
     {
-        var user = await _users.GetUserAsync(User);
-        if (user is null) return Unauthorized();
-        if (user.EmployeeId is not { } ownId) return Forbid();
+        if (CurrentEmployeeId() is not { } ownId) return Forbid();
         if (employeeId.HasValue && employeeId.Value != ownId) return Forbid();
 
         var emp = await _db.Employees.FindAsync(new object[] { ownId }, ct);
@@ -47,9 +44,7 @@ public sealed class SelfController : ControllerBase
     [HttpPost("leave")]
     public async Task<IActionResult> ApplyLeave([FromBody] LeaveRequest req, CancellationToken ct)
     {
-        var user = await _users.GetUserAsync(User);
-        if (user is null) return Unauthorized();
-        if (user.EmployeeId is not { } ownId) return Forbid();
+        if (CurrentEmployeeId() is not { } ownId) return Forbid();
         req.EmployeeId = ownId;
         var policy = (_policies is null ? ErpPolicies.Defaults : await _policies.GetAsync(ct)).Hr;
         var (leave, error) = await LeavePolicy.PrepareCreateAsync(_db, req, policy, ct);

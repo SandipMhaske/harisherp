@@ -8,6 +8,7 @@ using HarishERP.Infrastructure.Identity;
 using HarishERP.Infrastructure.Persistence;
 using HarishERP.Infrastructure.Tenancy;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -27,6 +28,7 @@ public sealed class AuthController : ControllerBase
     private readonly IConfiguration _config;
     private readonly AppDbContext _db;
     private readonly ITenantContext _tenant;
+    private readonly IWebHostEnvironment _env;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
@@ -34,7 +36,8 @@ public sealed class AuthController : ControllerBase
         RoleManager<IdentityRole> roleManager,
         IConfiguration config,
         Infrastructure.Persistence.AppDbContext db,
-        ITenantContext tenant)
+        ITenantContext tenant,
+        IWebHostEnvironment env)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -42,6 +45,7 @@ public sealed class AuthController : ControllerBase
         _config = config;
         _db = db;
         _tenant = tenant;
+        _env = env;
     }
 
     [HttpGet("status")]
@@ -65,6 +69,11 @@ public sealed class AuthController : ControllerBase
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Setup([FromBody] SetupRequest req)
     {
+        // AuthServer owns production identities. Keep the tenant compatibility store
+        // available only where tests and local development expect it.
+        if (!_env.IsDevelopment() && !_env.IsEnvironment("Test"))
+            return NotFound();
+
         if (_userManager.Users.Any())
             return BadRequest(new { error = "Already configured" });
 
@@ -488,6 +497,7 @@ public sealed class AuthController : ControllerBase
             new(ClaimTypes.Role, user.Role)
         };
         claims.AddRange(Permissions.ForRole(user.Role).Select(p => new Claim("permission", p)));
+        if (user.EmployeeId is { } employeeId) claims.Add(new Claim("employee_id", employeeId.ToString()));
         var tenantKey = _config["Tenancy:Key"];
         if (!string.IsNullOrWhiteSpace(tenantKey)) claims.Add(new Claim("tenant_id", tenantKey));
         var modules = _config["Tenancy:EnabledModules"];

@@ -505,13 +505,13 @@ public partial class AuthController : ControllerBase
     // ACCOUNTS (Owner only)
     // ================================================================
     [HttpGet("accounts")]
-    [Authorize(Roles = "Owner")]
+    [Authorize(Roles = "Owner,Admin")]
     public async Task<IActionResult> GetAccounts()
     {
         var tenant = CurrentTenant();
         var users = await _db.Users
             .Where(u => u.TenantKey == tenant)
-            .Select(u => new { u.Id, u.UserName, u.Email, u.Name, u.Role, u.Active, u.CreatedAt })
+            .Select(u => new { u.Id, u.UserName, u.Email, u.Name, u.Role, u.EmployeeId, u.Active, u.CreatedAt })
             .ToListAsync();
         return Ok(users);
     }
@@ -526,13 +526,17 @@ public partial class AuthController : ControllerBase
         var issue = ValidatePasswordStrength(request.Password);
         if (issue != null) return BadRequest(new { error = issue });
 
+        var employeeId = string.IsNullOrWhiteSpace(request.EmployeeId) ? null : request.EmployeeId.Trim();
+        if (employeeId != null && !Guid.TryParse(employeeId, out _))
+            return BadRequest(new { error = "EmployeeId must be a GUID." });
+
         var role = AuthPermissions.Canonical(request.Role ?? "Staff");
         var user = new AppUser
         {
             UserName = request.Username,
             Email = request.Email,
             Name = request.Name ?? string.Empty,
-            EmployeeId = request.EmployeeId,
+            EmployeeId = employeeId,
             Role = role,
             Active = true,
             TenantKey = CurrentTenant(),
@@ -594,7 +598,11 @@ public partial class AuthController : ControllerBase
         var user = await FindByNameAsync(username, CurrentTenant());
         if (user == null) return NotFound(new { error = "User not found" });
 
-        user.EmployeeId = string.IsNullOrWhiteSpace(request?.EmployeeId) ? null : request.EmployeeId;
+        var employeeId = string.IsNullOrWhiteSpace(request?.EmployeeId) ? null : request.EmployeeId.Trim();
+        if (employeeId != null && !Guid.TryParse(employeeId, out _))
+            return BadRequest(new { error = "EmployeeId must be a GUID." });
+
+        user.EmployeeId = employeeId;
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
             return BadRequest(new { error = string.Join("; ", result.Errors.Select(e => e.Description)) });

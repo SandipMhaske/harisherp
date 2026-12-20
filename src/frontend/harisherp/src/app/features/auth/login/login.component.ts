@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
-import { AUTH_API } from '../../../core/auth/auth.config';
+import { AUTH_API, AUTH_CONFIG } from '../../../core/auth/auth.config';
 
 @Component({
   selector: 'app-login',
@@ -26,6 +26,7 @@ export class LoginComponent implements OnInit {
   twoFactorRequired = false;
   signup = false;
   canSetup = false;
+  readonly ssoEnabled = AUTH_CONFIG.ssoEnabled;
   error = '';
   message = '';
 

@@ -40,5 +40,10 @@ module.exports = {
     target: authTarget,
     secure: false,
     changeOrigin: true
+  },
+  '/Admin': {
+    target: authTarget,
+    secure: false,
+    changeOrigin: true
   }
 };

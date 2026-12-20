@@ -1,0 +1,81 @@
+name: Release (test auto-deploy)
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: src/frontend/harisherp/package-lock.json
+
+      - name: Prepare local test config
+        shell: pwsh
+        run: |
+          Copy-Item deployment/config/api.appsettings.Development.example.json src/backend/HarishERP.Api/appsettings.Development.json
+          Copy-Item deployment/config/authserver.appsettings.Development.example.json src/authserver/HarishERP.AuthServer.Api/appsettings.Development.json
+          sqllocaldb start MSSQLLocalDB
+
+      - name: Backend tests
+        run: dotnet test src/backend/HarishERP.slnx --nologo
+
+      - name: AuthServer tests
+        run: dotnet test src/authserver/HarishERP.AuthServer.slnx --nologo
+
+      - name: Frontend install
+        run: npm ci
+        working-directory: src/frontend/harisherp
+
+      - name: Frontend unit tests
+        run: npm test -- --watch=false --browsers=ChromeHeadless
+        working-directory: src/frontend/harisherp
+
+      - name: Build release ZIP
+        id: meta
+        shell: pwsh
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim() + "-" + "${{ github.sha }}".Substring(0,7)
+          "version=$v" >> $env:GITHUB_OUTPUT
+          powershell -ExecutionPolicy Bypass -File deployment/scripts/publish.ps1 -Version $v -Package
+
+      - name: Upload release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: harisherp-${{ steps.meta.outputs.version }}
+          path: artifacts/releases/HarishERP-${{ steps.meta.outputs.version }}.zip
+          retention-days: 30
+
+  deploy-test:
+    needs: build
+    runs-on: [self-hosted, windows, harisherp-test]
+    environment: test
+    steps:
+      - name: Download release ZIP
+        uses: actions/download-artifact@v4
+        with:
+          name: harisherp-${{ needs.build.outputs.version }}
+          path: deploy
+
+      - name: Deploy to TEST (automatic)
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem deploy\HarishERP-*.zip | Select-Object -First 1 -ExpandProperty FullName
+          # Uses the deploy script from the installed release on the test server.
+          powershell -ExecutionPolicy Bypass -File C:\HarishERP\deployment\scripts\deploy-release.ps1 -ZipPath $zip -InstallDir C:\HarishERP -AppUrl ${{ vars.TEST_APP_URL }}

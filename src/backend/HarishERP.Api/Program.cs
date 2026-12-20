@@ -18,9 +18,29 @@ using Serilog;
 using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddWindowsService();
+var forwardedHeaders = builder.Configuration.GetSection("ForwardedHeaders");
+var knownProxies = forwardedHeaders.GetSection("KnownProxies").Get<string[]>() ?? [];
+var knownNetworks = forwardedHeaders.GetSection("KnownNetworks").Get<string[]>() ?? [];
+var forwardedLimit = forwardedHeaders.GetValue<int?>("ForwardLimit");
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Loopback proxies work by default; add remote proxies/networks explicitly for other hosts or containers.
+    if (forwardedLimit is { } limit)
+        options.ForwardLimit = limit > 0 ? limit : throw new InvalidOperationException("ForwardedHeaders:ForwardLimit must be at least 1.");
+    foreach (var raw in knownProxies)
+    {
+        if (!System.Net.IPAddress.TryParse(raw?.Trim(), out var proxy))
+            throw new InvalidOperationException($"ForwardedHeaders:KnownProxies contains an invalid IP address: '{raw}'.");
+        options.KnownProxies.Add(proxy);
+    }
+    foreach (var raw in knownNetworks)
+    {
+        if (!System.Net.IPNetwork.TryParse(raw?.Trim(), out var network))
+            throw new InvalidOperationException($"ForwardedHeaders:KnownNetworks contains an invalid CIDR network: '{raw}'.");
+        options.KnownIPNetworks.Add(network);
+    }
 });
 
 Log.Logger = new LoggerConfiguration()
@@ -95,6 +115,8 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.StartsWith("REPLACE_", StringCom
     throw new InvalidOperationException("Jwt:Key must be set from configuration/environment (Jwt__Key).");
 if (builder.Environment.IsProduction() && jwtKey.Length < 32)
     throw new InvalidOperationException("Jwt:Key must be at least 32 characters in production.");
+if (builder.Configuration.GetValue("Tenancy:SharedDatabase", false))
+    throw new InvalidOperationException("Tenancy:SharedDatabase is not supported. Run one tenant per HarishERP instance and database (see README).");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 if (string.IsNullOrWhiteSpace(jwtIssuer))
     throw new InvalidOperationException("Jwt:Issuer must be configured.");
@@ -105,13 +127,20 @@ var authIssuerValue = builder.Configuration["AuthServer:Issuer"];
 if (string.IsNullOrWhiteSpace(authIssuerValue))
     throw new InvalidOperationException("AuthServer:Issuer must be configured (AuthServer__Issuer).");
 var authIssuer = authIssuerValue.TrimEnd('/') + "/";
+var jwksUrlValue = builder.Configuration["AuthServer:JwksUrl"];
+string jwksUri;
+if (string.IsNullOrWhiteSpace(jwksUrlValue))
+    jwksUri = $"{authIssuer}.well-known/jwks";
+else if (Uri.TryCreate(jwksUrlValue, UriKind.Absolute, out var jwksUrl))
+    jwksUri = jwksUrl.ToString();
+else
+    throw new InvalidOperationException("AuthServer:JwksUrl must be an absolute URL (AuthServer__JwksUrl).");
 var authAudience = builder.Configuration["AuthServer:Audience"];
 builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         var issuer = jwtIssuer;
         var audience = jwtAudience;
-        var jwksUri = $"{authIssuer}.well-known/jwks";
         Microsoft.IdentityModel.Tokens.JsonWebKeySet? cachedJwks = null;
         DateTime jwksAt = DateTime.MinValue;
         object jwksLock = new();

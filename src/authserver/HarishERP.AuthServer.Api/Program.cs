@@ -20,12 +20,31 @@ using System.Text;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddWindowsService();
 var config = builder.Configuration;
 
+var forwardedHeaders = config.GetSection("ForwardedHeaders");
+var knownProxies = forwardedHeaders.GetSection("KnownProxies").Get<string[]>() ?? [];
+var knownNetworks = forwardedHeaders.GetSection("KnownNetworks").Get<string[]>() ?? [];
+var forwardedLimit = forwardedHeaders.GetValue<int?>("ForwardLimit");
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    // Only loopback proxies are trusted by default; add real proxy IPs via configuration when deployed.
+    // Loopback proxies work by default; add remote proxies/networks explicitly for other hosts or containers.
+    if (forwardedLimit is { } limit)
+        options.ForwardLimit = limit > 0 ? limit : throw new InvalidOperationException("ForwardedHeaders:ForwardLimit must be at least 1.");
+    foreach (var raw in knownProxies)
+    {
+        if (!System.Net.IPAddress.TryParse(raw?.Trim(), out var proxy))
+            throw new InvalidOperationException($"ForwardedHeaders:KnownProxies contains an invalid IP address: '{raw}'.");
+        options.KnownProxies.Add(proxy);
+    }
+    foreach (var raw in knownNetworks)
+    {
+        if (!System.Net.IPNetwork.TryParse(raw?.Trim(), out var network))
+            throw new InvalidOperationException($"ForwardedHeaders:KnownNetworks contains an invalid CIDR network: '{raw}'.");
+        options.KnownIPNetworks.Add(network);
+    }
 });
 
 var authConnection = config.GetConnectionString("AuthConnection");
@@ -96,6 +115,8 @@ if (string.IsNullOrWhiteSpace(configuredJwtKey) ||
     throw new InvalidOperationException("Jwt:Key must be set from configuration/environment (Jwt__Key).");
 if (builder.Environment.IsProduction() && configuredJwtKey.Length < 32)
     throw new InvalidOperationException("Jwt:Key must be at least 32 characters in production.");
+if (config.GetValue("Tenancy:SharedDatabase", false))
+    throw new InvalidOperationException("Tenancy:SharedDatabase is not supported. Run one tenant per HarishERP.AuthServer instance and database (see deployment/authserver/README.md).");
 var jwtKey = Encoding.UTF8.GetBytes(configuredJwtKey);
 var jwtIssuer = jwtSection["Issuer"];
 var jwtAudience = jwtSection["Audience"];
@@ -119,6 +140,8 @@ builder.Services.AddOpenIddict()
             options.SetIssuer(new Uri(issuer));
         options.SetAuthorizationEndpointUris("/connect/authorize");
         options.SetTokenEndpointUris("/connect/token");
+        options.SetConfigurationEndpointUris("/.well-known/openid-configuration");
+        options.SetCryptographyEndpointUris("/.well-known/jwks");
         options.SetIntrospectionEndpointUris("/connect/introspect");
         options.SetUserinfoEndpointUris("/connect/userinfo");
         options.SetLogoutEndpointUris("/connect/logout"); // OpenIddict 5 endpoint name
@@ -344,8 +367,9 @@ if (!app.Environment.IsDevelopment())
         ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
         ctx.Response.Headers["X-Frame-Options"] = "DENY";
         ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
+        // Admin views load Bootstrap and Bootstrap Icons from jsDelivr.
         ctx.Response.Headers["Content-Security-Policy"] =
-            "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'";
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net";
         await next();
     });
 }

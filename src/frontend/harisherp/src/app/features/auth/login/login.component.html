@@ -40,7 +40,7 @@
       }
 
       <button type="submit" class="primary login-submit">{{ signup ? 'Create account' : 'Sign in' }}</button>
-      @if (!signup) {
+      @if (!signup && ssoEnabled) {
         <button type="button" class="secondary login-submit" style="margin-top:8px" (click)="loginSso()">Sign in with SSO (OpenIddict)</button>
       }
     </form>

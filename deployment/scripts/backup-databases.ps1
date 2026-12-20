@@ -2,7 +2,7 @@ param(
     [string] $Server,
     [string[]] $TenantDatabases = @('HarishERP'),
     [string] $OutputDir = '',
-    [string] $UploadsDir = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'src\backend\HarishERP.Api\uploads'),
+    [string] $UploadsDir = '',
     [switch] $WhatIf
 )
 
@@ -13,6 +13,17 @@ if (-not $Server) { $Server = Require-Env 'HARISHERP_SQL_SERVER' }
 if (-not $OutputDir) {
     $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
     $OutputDir = if ($env:HARISHERP_BACKUP_DIR) { $env:HARISHERP_BACKUP_DIR } else { Join-Path $root 'deployment\backups' }
+}
+if (-not $UploadsDir) {
+    # Prefer an explicit path or the API's Attachments__Root, then the installed api\uploads
+    # folder, then the repo dev folder. The old repo-only default missed installed uploads.
+    $installRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+    $apiDir = Join-Path $installRoot 'api'
+    if (-not (Test-Path -LiteralPath $apiDir)) { $apiDir = Join-Path $installRoot 'src\backend\HarishERP.Api' }
+    if ($env:Attachments__Root) {
+        $UploadsDir = if ([IO.Path]::IsPathRooted($env:Attachments__Root)) { $env:Attachments__Root } else { Join-Path $apiDir $env:Attachments__Root }
+    }
+    else { $UploadsDir = Join-Path $apiDir 'uploads' }
 }
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 
@@ -49,7 +60,10 @@ foreach ($database in $databases) {
 }
 
 # Invoice/expense attachments live on disk, so a database-only restore loses them.
-if (Test-Path -LiteralPath $UploadsDir) {
+if (-not (Test-Path -LiteralPath $UploadsDir)) {
+    Write-Warning "Uploads directory not found: $UploadsDir. Set -UploadsDir or Attachments__Root; database backups still ran."
+}
+else {
     $zip = Join-Path $OutputDir ("attachments_{0}.zip" -f $stamp)
     $hasFiles = Get-ChildItem -LiteralPath $UploadsDir -Recurse -File -ErrorAction SilentlyContinue |
         Select-Object -First 1

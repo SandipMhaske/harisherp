@@ -7,11 +7,9 @@ using HarishERP.Api.Hubs;
 using HarishERP.Api.Services;
 using HarishERP.Application.DTOs;
 using HarishERP.Domain.Entities;
-using HarishERP.Infrastructure.Identity;
 using HarishERP.Infrastructure.Persistence;
 using HarishERP.Infrastructure.Tenancy;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +19,7 @@ namespace HarishERP.Api.Controllers;
 [ApiController]
 [Authorize]
 [RequireModule("salesman")]
-public sealed class SfaController(AppDbContext db, UserManager<ApplicationUser> users, ITenantContext tenants, IHubContext<ErpHub> hub) : ControllerBase
+public sealed class SfaController(AppDbContext db, ITenantContext tenants, IHubContext<ErpHub> hub) : ControllerBase
 {
     // Permission matrix (no AuthServer claim rollout): Owner/Admin manage; Manager views team; Salesman uses own assignment endpoints.
     // Existing permission claims are honored when present.
@@ -42,16 +40,11 @@ public sealed class SfaController(AppDbContext db, UserManager<ApplicationUser> 
 
     private async Task<SalesmanAssignment?> MyAssignmentAsync(CancellationToken ct)
     {
-        var uid = UserId;
-        var user = uid.Length == 0 ? null : await users.FindByIdAsync(uid);
-        var q = db.SalesmanAssignments.AsQueryable().Where(x => x.Status == "active");
-        if (user?.EmployeeId is Guid empId)
-        {
-            var byEmp = await q.Where(x => x.EmployeeId == empId).OrderByDescending(x => x.EffectiveFrom).FirstOrDefaultAsync(ct);
-            if (byEmp != null) return byEmp;
-        }
-        // fallback: no mapping => no access
-        return null;
+        if (!Guid.TryParse(User.FindFirst("employee_id")?.Value, out var empId)) return null;
+        return await db.SalesmanAssignments
+            .Where(x => x.Status == "active" && x.EmployeeId == empId)
+            .OrderByDescending(x => x.EffectiveFrom)
+            .FirstOrDefaultAsync(ct);
     }
 
     private static SfaConfigDto ToDto(TenantSfaConfiguration c) => new(c.SfaEnabled, c.GpsCheckInRequired, c.GpsCheckOutRequired, c.VisitRadiusMeters, c.AllowOfflineOrders, c.AllowOfflineCollections, c.AllowOfflineCustomerCreate, c.MaxDevicesPerUser, c.AllowedPaymentMethods, c.OrderWorkflow, c.CollectionWorkflow);

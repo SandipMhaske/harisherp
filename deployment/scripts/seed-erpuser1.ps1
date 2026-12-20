@@ -5,8 +5,9 @@
 .DESCRIPTION
     Prefer creating a separate production admin. This account is NOT seeded by HarishERP itself.
     Pass -Password explicitly; the script never logs secrets.
-    Tenant `/api/auth/setup` is first-run-only; AuthServer `/api/auth/setup` is first-run-only.
-    Then optional `migrate-tenant-users-to-authserver.sql` syncs tenant users.
+    AuthServer `/api/auth/setup` is first-run-only and is the production identity store.
+    Tenant `/api/auth/setup` exists only in Development/Test; pass -SeedTenantUser to call it there.
+    Then optional `migrate-tenant-users-to-authserver.sql` syncs existing tenant users.
 
     Frontend auth uses **AuthServer**; tenant `/api/auth` compatibility remains.
 #>
@@ -21,7 +22,8 @@ param(
     [string]$SqlServer,
     [string]$TenantDatabase,
     [string]$AuthDatabase,
-    [switch]$SkipAuthSync
+    [switch]$SkipAuthSync,
+    [switch]$SeedTenantUser
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,8 +51,8 @@ function Invoke-Setup([string]$Url, [string]$ApiPrefix) {
     }
 }
 
-# Tenant compatibility store
-Invoke-Setup $TenantApiUrl '/api/auth'
+# Tenant compatibility store (Development/Test only)
+if ($SeedTenantUser) { Invoke-Setup $TenantApiUrl '/api/auth' }
 # AuthServer (frontend login) store
 Invoke-Setup $AuthServerUrl '/api/auth'
 

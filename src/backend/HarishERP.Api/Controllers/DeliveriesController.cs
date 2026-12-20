@@ -3,10 +3,8 @@ using HarishERP.Api.Services;
 using HarishERP.Application.Abstractions;
 using HarishERP.Application.DTOs;
 using HarishERP.Domain.Entities;
-using HarishERP.Infrastructure.Identity;
 using HarishERP.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -23,10 +21,9 @@ public sealed class DeliveriesController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly NotificationService _notifications;
-    private readonly UserManager<ApplicationUser> _users;
     private readonly ISmsSender _sms;
-    public DeliveriesController(AppDbContext db, NotificationService notifications, UserManager<ApplicationUser> users, ISmsSender sms)
-    { _db = db; _notifications = notifications; _users = users; _sms = sms; }
+    public DeliveriesController(AppDbContext db, NotificationService notifications, ISmsSender sms)
+    { _db = db; _notifications = notifications; _sms = sms; }
 
     private static readonly Dictionary<string, string[]> Allowed = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -57,10 +54,7 @@ public sealed class DeliveriesController : ControllerBase
 
     private async Task<DeliveryPerson?> MyDriverAsync(CancellationToken ct)
     {
-        var uid = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
-        if (uid.Length == 0) return null;
-        var user = await _users.FindByIdAsync(uid);
-        if (user?.EmployeeId is not Guid empId) return null;
+        if (!Guid.TryParse(User.FindFirst("employee_id")?.Value, out var empId)) return null;
         return await _db.DeliveryPersons.FirstOrDefaultAsync(x => x.EmployeeId == empId && x.Active, ct);
     }
 

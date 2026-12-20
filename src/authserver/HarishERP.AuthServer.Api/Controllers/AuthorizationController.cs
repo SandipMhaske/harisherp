@@ -187,6 +187,7 @@ public class AuthorizationController : Controller
         // Match TokenService claim shape so ERP permission policies work.
         identity.SetClaim(ClaimTypes.NameIdentifier, user.Id);
         identity.SetClaim("branch_id", user.BranchId ?? string.Empty);
+        identity.SetClaim("employee_id", user.EmployeeId ?? string.Empty);
         foreach (var permission in AuthPermissions.ForRole(user.Role ?? role))
             identity.AddClaim(new Claim("permission", permission));
 
@@ -198,7 +199,7 @@ public class AuthorizationController : Controller
             claim.SetDestinations(claim.Type switch
             {
                 Claims.Name or Claims.Email or Claims.Subject or "full_name" or "tenant_id" => new[] { Destinations.AccessToken, Destinations.IdentityToken },
-                Claims.Role or "permission" or "module" or "module_cfg" or "branch_id" => new[] { Destinations.AccessToken },
+                Claims.Role or "permission" or "module" or "module_cfg" or "branch_id" or "employee_id" => new[] { Destinations.AccessToken },
                 ClaimTypes.NameIdentifier => new[] { Destinations.AccessToken, Destinations.IdentityToken },
                 _ => new[] { Destinations.AccessToken }
             });

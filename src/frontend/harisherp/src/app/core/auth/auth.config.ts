@@ -3,6 +3,7 @@ import { environment } from '../../../environments/environment';
 export interface AuthRuntimeConfig {
   authApiBase: string;
   ssoIssuer: string;
+  ssoEnabled: boolean;
   ssoClientId: string;
   ssoScope: string;
   ssoRedirectPath: string;
@@ -15,6 +16,7 @@ const overrides = (globalThis as { __HARISHERP_CONFIG__?: Partial<AuthRuntimeCon
 export const AUTH_CONFIG: AuthRuntimeConfig = {
   authApiBase: environment.authApiBase,
   ssoIssuer: environment.ssoIssuer,
+  ssoEnabled: environment.ssoEnabled,
   ssoClientId: environment.ssoClientId,
   ssoScope: environment.ssoScope,
   ssoRedirectPath: environment.ssoRedirectPath,

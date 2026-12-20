@@ -22,7 +22,7 @@
     Skip the Angular builds (backend-only iteration).
 #>
 param(
-    [string] $Version = "0.0.0-$(Get-Date -Format 'yyyyMMdd')",
+    [string] $Version = '',
     [switch] $Package,
     [switch] $SkipFrontend
 )
@@ -30,6 +30,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $out = Join-Path $root 'deployment\out'
+if (-not $Version) {
+    $versionFile = Join-Path $root 'VERSION'
+    $Version = if (Test-Path -LiteralPath $versionFile) { (Get-Content -LiteralPath $versionFile -Raw).Trim() } else { "0.0.0-$(Get-Date -Format 'yyyyMMdd')" }
+}
 
 function Invoke-Native {
     param([string] $Command, [string[]] $Arguments)
@@ -75,11 +79,28 @@ if (-not $SkipFrontend) {
     }
 }
 
-$docs = @('README.md', 'LICENSE', 'SECURITY.md', 'CONTRIBUTING.md')
+$docs = @('README.md', 'LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'VERSION')
 foreach ($doc in $docs) {
     $src = Join-Path $root $doc
     if (-not (Test-Path -LiteralPath $src)) { throw "Missing release file: $doc" }
     Copy-Item -LiteralPath $src -Destination (Join-Path $out $doc)
+}
+
+$deployOut = Join-Path $out 'deployment'
+foreach ($sample in @(
+    @{ Src = 'deployment\iis\web.config'; Rel = 'iis\web.config' },
+    @{ Src = 'deployment\nginx\harisherp.conf'; Rel = 'nginx\harisherp.conf' },
+    @{ Src = 'deployment\scripts\backup-databases.ps1'; Rel = 'scripts\backup-databases.ps1' },
+    @{ Src = 'deployment\scripts\configure-iis.ps1'; Rel = 'scripts\configure-iis.ps1' },
+    @{ Src = 'deployment\scripts\deploy-release.ps1'; Rel = 'scripts\deploy-release.ps1' },
+    @{ Src = 'deployment\scripts\env.ps1'; Rel = 'scripts\env.ps1' },
+    @{ Src = 'deployment\scripts\verify-install.ps1'; Rel = 'scripts\verify-install.ps1' }
+)) {
+    $src = Join-Path $root $sample.Src
+    if (-not (Test-Path -LiteralPath $src)) { throw "Missing release file: $($sample.Src)" }
+    $dst = Join-Path $deployOut $sample.Rel
+    New-Item -ItemType Directory -Path (Split-Path -Parent $dst) -Force | Out-Null
+    Copy-Item -LiteralPath $src -Destination $dst
 }
 
 $sqlOut = Join-Path $out 'database\migrations'

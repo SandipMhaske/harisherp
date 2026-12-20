@@ -451,8 +451,106 @@ public sealed class AuthServerTests : IClassFixture<AuthServerFixture>
         Assert.Equal("Owner", userClaims.GetProperty("userName").GetString());
         Assert.Equal("Owner", userClaims.GetProperty("role").GetString());
 
+        // Discovery + JWKS must publish the key that signed the SSO token so API resource servers can validate it.
+        var discoveryResponse = await client.GetAsync("/.well-known/openid-configuration");
+        discoveryResponse.EnsureSuccessStatusCode();
+        using var discovery = JsonDocument.Parse(await discoveryResponse.Content.ReadAsStringAsync());
+        var discoveryRoot = discovery.RootElement;
+        var issuer = discoveryRoot.GetProperty("issuer").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(issuer));
+        Assert.EndsWith("/connect/authorize", discoveryRoot.GetProperty("authorization_endpoint").GetString());
+        Assert.EndsWith("/connect/token", discoveryRoot.GetProperty("token_endpoint").GetString());
+        var jwksUri = discoveryRoot.GetProperty("jwks_uri").GetString();
+        Assert.EndsWith("/.well-known/jwks", jwksUri);
+        var jwksResponse = await client.GetAsync(new Uri(jwksUri!).PathAndQuery);
+        jwksResponse.EnsureSuccessStatusCode();
+        var jwks = new Microsoft.IdentityModel.Tokens.JsonWebKeySet(await jwksResponse.Content.ReadAsStringAsync());
+        var signingKeys = jwks.GetSigningKeys().ToList();
+        Assert.NotEmpty(signingKeys);
+        var validated = await new Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler().ValidateTokenAsync(
+            CookieValue(exchange, "harish_at"),
+            new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = issuer,
+                ValidateAudience = true,
+                ValidAudience = "harisherp-api",
+                ValidateLifetime = true,
+                IssuerSigningKeys = signingKeys
+            });
+        Assert.True(validated.IsValid, validated.Exception?.ToString());
+
         // The SPA session has no refresh token, even though the MVC session allows re-authorization.
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/auth/refresh", new { })).StatusCode);
+    }
+
+    [Fact]
+    public void InvalidForwardedProxyConfig_FailsStartup()
+    {
+        using var factory = new AuthServerFactory();
+        using var app = factory.WithWebHostBuilder(b =>
+            b.UseSetting("ForwardedHeaders:KnownProxies:0", "not-an-ip"));
+        var ex = Assert.ThrowsAny<Exception>(() => app.CreateClient());
+        Assert.Contains("KnownProxies", ex.ToString());
+    }
+
+    [Fact]
+    public void SharedDatabaseTenancy_FailsStartup()
+    {
+        using var factory = new AuthServerFactory();
+        using var app = factory.WithWebHostBuilder(b =>
+            b.UseSetting("Tenancy:SharedDatabase", "true"));
+        var ex = Assert.ThrowsAny<Exception>(() => app.CreateClient());
+        Assert.Contains("SharedDatabase", ex.ToString());
+    }
+
+    [Fact]
+    public async Task Employee_link_is_returned_by_accounts_and_emitted_in_tokens()
+    {
+        using var factory = new AuthServerFactory();
+        var client = factory.CreateClient();
+        var setup = await client.PostAsJsonAsync("/api/auth/setup", new
+        {
+            username = "owner",
+            email = "owner-employee@harisherp.local",
+            name = "Owner",
+            password = AuthServerFixture.OwnerPassword
+        });
+        setup.EnsureSuccessStatusCode();
+
+        var ownerLogin = await client.PostAsJsonAsync("/api/auth/login", new
+        {
+            username = "owner",
+            password = AuthServerFixture.OwnerPassword
+        });
+        ownerLogin.EnsureSuccessStatusCode();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CookieValue(ownerLogin, "harish_at"));
+
+        var employeeId = Guid.NewGuid().ToString();
+        var create = await client.PostAsJsonAsync("/api/auth/accounts", new
+        {
+            username = "driver",
+            email = "driver@harisherp.local",
+            name = "Driver",
+            password = "Driver-pass-123",
+            role = "Employee",
+            employeeId
+        });
+        create.EnsureSuccessStatusCode();
+
+        var accounts = await client.GetFromJsonAsync<JsonElement>("/api/auth/accounts");
+        var driver = accounts.EnumerateArray().Single(u => u.GetProperty("userName").GetString() == "driver");
+        Assert.Equal(employeeId, driver.GetProperty("employeeId").GetString());
+
+        var driverClient = factory.CreateClient();
+        var login = await driverClient.PostAsJsonAsync("/api/auth/login", new
+        {
+            username = "driver",
+            password = "Driver-pass-123"
+        });
+        login.EnsureSuccessStatusCode();
+        var claims = DecodePayload(CookieValue(login, "harish_at"));
+        Assert.Equal(employeeId, claims.GetProperty("employee_id").GetString());
     }
 
     private HttpClient CookieClient(bool allowAutoRedirect = true) =>

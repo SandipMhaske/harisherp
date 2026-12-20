@@ -51,7 +51,8 @@ public class TokenService : ITokenService
             new(ClaimTypes.NameIdentifier, user.Id),
             new("name", user.Name),
             new("role", user.Role),
-            new("branch_id", user.BranchId ?? string.Empty)
+            new("branch_id", user.BranchId ?? string.Empty),
+            new("employee_id", user.EmployeeId ?? string.Empty)
         };
 
         // Add role from user.Role property

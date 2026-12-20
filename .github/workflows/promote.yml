@@ -1,0 +1,45 @@
+name: Promote release (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version/artifact name suffix (e.g. 0.1.0-dev-abc1234 or v0.1.0)'
+        required: true
+        type: string
+      environment:
+        description: 'Target environment (deploys the same tested ZIP)'
+        required: true
+        type: choice
+        options: [staging, uat, production]
+      run_id:
+        description: 'GitHub Actions run ID that produced the artifact (from Release workflow)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, windows, harisherp-deploy]
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Download tested ZIP
+        uses: actions/download-artifact@v4
+        with:
+          name: harisherp-${{ inputs.version }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: deploy
+
+      - name: Deploy (manual approval via environment)
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem deploy\HarishERP-*.zip | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $zip) { throw 'Release ZIP not found in artifact.' }
+          $appUrl = '${{ vars.APP_URL }}'
+          $args = @('-ExecutionPolicy','Bypass','-File','C:\HarishERP\deployment\scripts\deploy-release.ps1','-ZipPath',$zip,'-InstallDir','C:\HarishERP')
+          if ($appUrl) { $args += @('-AppUrl',$appUrl) }
+          powershell @args

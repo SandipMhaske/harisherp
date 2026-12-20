@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using HarishERP.Api;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using HarishERP.Infrastructure.Identity;
 using HarishERP.Infrastructure.Persistence;
@@ -23,11 +24,17 @@ public class AuthHardeningTests : IClassFixture<WebApplicationFactory<Program>>
     private static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
-    private WebApplicationFactory<Program> NewApp(int? authLimit = null, string? tenantKey = null)
+    private WebApplicationFactory<Program> NewApp(int? authLimit = null, string? tenantKey = null, string? environment = null)
     {
         var dbName = $"auth-hardening-{Guid.NewGuid():N}";
         return _factory.WithWebHostBuilder(b =>
         {
+            if (environment is not null)
+            {
+                b.UseEnvironment(environment);
+                b.UseSetting("Jwt:Key", "test-only-jwt-signing-key-32-chars-minimum!");
+                b.UseSetting("AuthServer:Issuer", "http://localhost:5101");
+            }
             var settings = new Dictionary<string, string?>();
             if (authLimit is { } limit)
                 settings["Security:AuthRateLimitPerMinute"] = limit.ToString();
@@ -139,6 +146,42 @@ public class AuthHardeningTests : IClassFixture<WebApplicationFactory<Program>>
 
         var res = await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = refresh });
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task TenantSetup_IsUnavailable_OutsideDevelopment()
+    {
+        using var app = NewApp(environment: "Staging");
+        var res = await app.CreateClient().PostAsJsonAsync("/api/auth/setup",
+            new { username = "owner_prod", password = "password123", email = "owner_prod@b.com", name = "Owner" });
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+    }
+
+    [Fact]
+    public void InvalidForwardedProxyConfig_FailsStartup()
+    {
+        using var app = NewApp().WithWebHostBuilder(b =>
+            b.UseSetting("ForwardedHeaders:KnownProxies:0", "not-an-ip"));
+        var ex = Assert.ThrowsAny<Exception>(() => app.CreateClient());
+        Assert.Contains("KnownProxies", ex.ToString());
+    }
+
+    [Fact]
+    public void InvalidJwksUrl_FailsStartup()
+    {
+        using var app = NewApp(environment: "Staging").WithWebHostBuilder(b =>
+            b.UseSetting("AuthServer:JwksUrl", "not-an-absolute-url"));
+        var ex = Assert.ThrowsAny<Exception>(() => app.CreateClient());
+        Assert.Contains("JwksUrl", ex.ToString());
+    }
+
+    [Fact]
+    public void SharedDatabaseTenancy_FailsStartup()
+    {
+        using var app = NewApp().WithWebHostBuilder(b =>
+            b.UseSetting("Tenancy:SharedDatabase", "true"));
+        var ex = Assert.ThrowsAny<Exception>(() => app.CreateClient());
+        Assert.Contains("SharedDatabase", ex.ToString());
     }
 
     [Fact]

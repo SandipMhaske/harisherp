@@ -6,6 +6,12 @@ HarishERP is a self-hosted, India-focused ERP covering GST invoicing, purchases,
 >
 > The hosted SaaS control plane (tenant provisioning, subscriptions, billing and platform administration) is separate proprietary software and is not part of this repository or the open-source core.
 
+## Supported deployment model
+
+The open-source core supports **one tenant per HarishERP instance and tenant database**, with one AuthServer instance for that tenant. To serve multiple customers, run a separate HarishERP instance, AuthServer instance and SQL databases for each customer behind your own per-customer hostname or port.
+
+Shared-database multi-tenancy (`Tenancy:SharedDatabase`), multi-tenant SaaS hosting from one application instance and the platform control plane are not part of the open-source core. Both the tenant API and AuthServer refuse to start when `Tenancy:SharedDatabase=true` is configured.
+
 ## Modules
 
 - Clients, products, batches/expiry, godowns and stock moves
@@ -27,7 +33,7 @@ HarishERP is a self-hosted, India-focused ERP covering GST invoicing, purchases,
 | Frontends | Angular 21: ERP app, salesman app and delivery app (`src/frontend/harisherp`) |
 | Realtime | ASP.NET Core SignalR hub at `/hubs/erp` |
 | Database | SQL Server (LocalDB, Express or full) with EF Core migrations and idempotent SQL scripts |
-| Deployment | Windows/IIS scripts, a tenant Dockerfile and Docker Compose (packaging exists but is not production-signed-off) |
+| Deployment | Windows/IIS scripts (installer, proxy samples, backups), local Docker Compose development stack (not production-signed-off) |
 
 ## Project layout
 
@@ -89,16 +95,16 @@ Prerequisites: **.NET 10 SDK**, **Node.js 20+**, **SQL Server LocalDB or Express
    npm --prefix src/frontend/harisherp run start:delivery   # http://localhost:4202
    ```
 
-   Ports match `src/frontend/harisherp/proxy.conf.js`: `/api` and `/hubs` proxy to `5100`, `/auth-api` proxies to `5101`. Targets can be overridden with `API_PROXY_TARGET` and `AUTH_PROXY_TARGET` in `src/frontend/harisherp/.env`.
+   Ports match `src/frontend/harisherp/proxy.conf.js`: `/api` and `/hubs` proxy to `5100`; `/auth-api`, `/connect`, `/.well-known` and `/Admin` proxy to `5101`. Targets can be overridden with `API_PROXY_TARGET` and `AUTH_PROXY_TARGET` in `src/frontend/harisherp/.env`.
 
-4. Create an Owner account (no default password exists). Password policy is minimum 8 characters with at least one digit and one lowercase letter. For a fresh database, call the first-run setup endpoint (anonymous, first-run only; returns `409` if any user exists):
+4. Create an Owner account (no default password exists). Password policy is minimum 8 characters with at least one digit and one lowercase letter. The frontend authenticates against **AuthServer**, so on a fresh database call first-run setup there (anonymous, first-run only; returns `409` if any user exists):
 
    ```powershell
-   Invoke-RestMethod http://localhost:5100/api/auth/setup -Method POST -ContentType application/json `
+   Invoke-RestMethod http://localhost:5101/api/auth/setup -Method POST -ContentType application/json `
      -Body (@{ username='erpuser1'; password='<your-password>'; email='owner@example.com'; name='Owner' } | ConvertTo-Json)
    ```
 
-   The frontend authenticates against **AuthServer** (`http://localhost:5101`). A fresh AuthServer database uses the same `POST /api/auth/setup` flow on port `5101`, after which tenant users can be migrated with `deployment\scripts\migrate-tenant-users-to-authserver.sql`. `Jwt:Key` must match between the tenant API and AuthServer.
+   The tenant API's legacy `POST /api/auth/setup` is enabled only in Development and Test for compatibility and returns `404` in Production. To copy users from an existing tenant database into AuthServer, run `deployment\scripts\migrate-tenant-users-to-authserver.sql`. `Jwt:Key` must match between the tenant API and AuthServer.
 
 ## Tests
 
@@ -116,7 +122,10 @@ Use `--browsers=ChromeHeadless` with the frontend test command when no browser w
 ## Deployment and operations
 
 - Database deployment and SQL script regeneration: `database/README.md`
-- Windows/IIS deployment, backups and restore drills: `deployment/windows/README.md`
+- Windows/IIS deployment, installer (Windows services with recovery, generated PFX certificates, optional owner seed and daily backup task), IIS site helper (`configure-iis.ps1`), install verifier (`verify-install.ps1`), remote SQL authentication, reverse-proxy samples (`deployment/iis/web.config`, `deployment/nginx/harisherp.conf`), backups and restore drills: `deployment/windows/README.md`
+- Release checklist and versioning: `VERSION`, `CHANGELOG.md`, `deployment/RELEASE-CHECKLIST.md`; pre-release gate: `deployment/scripts/verify-all.ps1`
+- CI/CD flow (test auto-deploy, manual staging/UAT/production promotion of the same ZIP): `.github/workflows/`
+- Local Docker Compose development stack (SQL Server, AuthServer, tenant API and all three SPAs): `deployment/docker/README.md`
 - AuthServer deployment: `deployment/authserver/README.md`
 
 ## Contributing and security
